@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MYOXM — Roblox AI Chat & MCP Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        darkbg: '#09090b',
+                        darkcard: '#111114',
+                        darkhover: '#1c1c21',
+                        darkborder: '#27272f',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.2s ease-out',
+                        'slide-up': 'slideUp 0.25s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter, Noto Sans Thai & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+        }
+        code, pre, .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.28);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.48);
+        }
+        .glow-accent {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+        }
+        .markdown-body pre {
+            background: #090c12;
+            border: 1px solid #252e42;
+            border-radius: 0.75rem;
+            padding: 0;
+            overflow: hidden;
+            margin: 0.75rem 0;
+        }
+        .markdown-body p {
+            margin-bottom: 0.6rem;
+            line-height: 1.65;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+        .markdown-body ul, .markdown-body ol {
+            padding-left: 1.25rem;
+            margin-bottom: 0.6rem;
+        }
+        .markdown-body li {
+            margin-bottom: 0.25rem;
+        }
+        .markdown-body strong {
+            color: #f4f4f5;
+        }
+        html:not(.dark) .markdown-body strong {
+            color: #09090b;
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-darkbg dark:text-zinc-100 antialiased selection:bg-zinc-500/30 selection:text-white overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Workspace Layout -->
+    <div id="main-app" class="flex h-screen overflow-hidden relative">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+        <!-- 1. Collapsible Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 sm:w-80 shrink-0 bg-white dark:bg-darkcard border-r border-slate-200 dark:border-darkborder flex flex-col transition-all duration-300 -translate-x-full lg:translate-x-0">
+
+            <!-- Top Section: Brand Logo, Collapse & New Chat -->
+            <div class="p-4 flex flex-col gap-3 border-b border-slate-200 dark:border-darkborder">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-zinc-700 via-zinc-900 to-black border border-zinc-600 flex items-center justify-center text-white shadow-lg glow-accent shrink-0">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="font-bold text-base tracking-wide bg-gradient-to-r from-white via-zinc-300 to-zinc-400 bg-clip-text text-transparent truncate">
+                                MYOXM AI
+                            </h1>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">Roblox AI Chat & MCP Hub</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="toggleSidebar()" title="พับ/ขยายแถบด้านข้าง" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover transition-colors">
+                            <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- New Chat Button -->
+                <button onclick="createNewChat()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-zinc-800 to-zinc-950 hover:from-zinc-700 hover:to-zinc-900 border border-zinc-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md glow-accent transition-all active:scale-[0.99]">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>แชทใหม่ (New Luau Chat)</span>
+                </button>
+            </div>
+
+            <!-- Chat History List & Auto-Delete Notice -->
+            <div class="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between px-2 py-1">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">ประวัติการแชท</span>
+                    <span id="chat-count-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-darkhover text-slate-500 dark:text-slate-400 font-mono">0</span>
+                </div>
+
+                <!-- Auto-Delete Notice (2 Days) -->
+                <div class="mx-1 mb-1 px-2.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-300 flex items-start gap-2">
+                    <i data-lucide="clock-alert" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                    <span class="leading-snug">ประวัติแชทจะถูกลบอัตโนมัติหลังไม่มีการใช้งานเกิน <strong>2 วัน</strong></span>
+                </div>
+
+                <div id="chat-history-list" class="flex flex-col gap-1"></div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="px-3 py-2.5 border-t border-slate-200 dark:border-darkborder bg-slate-50/70 dark:bg-[#0f131d]/70">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-2 mb-1.5">เมนูด่วน & เครื่องมือ</p>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="openModal('topup-modal')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200/80 dark:border-darkborder transition-colors">
+                        <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                        <span class="truncate">เติมพลัง AI</span>
+                    </button>
+
+                    <button onclick="openModal('redeem-modal')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200/80 dark:border-darkborder transition-colors">
+                        <i data-lucide="ticket" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                        <span class="truncate">ใส่โค้ดแจก</span>
+                    </button>
+
+                    <button onclick="openModal('connector-modal')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200/80 dark:border-darkborder transition-colors">
+                        <i data-lucide="plug-zap" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                        <span class="truncate">เชื่อมต่อเกม</span>
+                    </button>
+
+                    <button onclick="openModal('scripts-modal')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200/80 dark:border-darkborder transition-colors">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+                        <span class="truncate">คลังสคริปต์</span>
+                    </button>
+
+                    <button id="admin-menu-btn" onclick="openModal('admin-modal')" class="hidden flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200/80 dark:border-darkborder transition-colors">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+                        <span class="truncate">แอดมิน</span>
+                    </button>
+
+                    <button onclick="openModal('discord-modal')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200/80 dark:border-darkborder transition-colors">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#7289da] shrink-0"></i>
+                        <span class="truncate">Discord</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live AI Quota Gauge & Account / Theme / Sign Out -->
+            <div class="p-3.5 border-t border-slate-200 dark:border-darkborder bg-slate-50 dark:bg-[#0e121b] flex flex-col gap-3">
+                <!-- Live AI Quota Gauge -->
+                <div class="p-3 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder shadow-xs">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-semibold flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+                            โควตาพลังงาน AI
+                        </span>
+                        <span id="quota-percent-text" class="font-mono font-bold text-emerald-400">100%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <div id="quota-progress-bar" class="h-full bg-gradient-to-r from-zinc-400 via-zinc-200 to-white transition-all duration-500 rounded-full" style="width: 100%"></div>
+                    </div>
+                    <div class="flex items-center justify-between mt-1.5 text-[10px] text-slate-400">
+                        <span id="vip-status-badge" class="px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-300 font-semibold">STANDARD</span>
+                        <button onclick="openModal('topup-modal')" class="text-zinc-300 hover:underline font-medium">+ เติมพลัง</button>
+                    </div>
+                </div>
+
+                <!-- User Profile Row -->
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="openModal('auth-modal')" class="flex items-center gap-2.5 flex-1 min-w-0 p-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-darkhover transition-colors text-left">
+                        <div id="user-avatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-zinc-700 to-zinc-900 border border-zinc-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
+                            G
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p id="user-name-display" class="text-xs font-semibold truncate">ผู้เยี่ยมชม (Guest)</p>
+                            <p id="user-role-sub" class="text-[10px] text-slate-400 truncate font-mono">คลิกเพื่อเข้าสู่ระบบ</p>
+                        </div>
+                    </button>
+
+                    <!-- Theme Toggle Button -->
+                    <button onclick="toggleTheme()" title="สลับธีม Dark / Light" class="p-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-darkhover transition-colors shrink-0">
+                        <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Sign Out of All Devices Button -->
+                <button onclick="signOutAllDevices()" class="w-full py-1.5 px-3 rounded-xl border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>ออกจากทุกอุปกรณ์ (Sign Out All Devices)</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0 h-full bg-slate-50 dark:bg-darkbg">
+
+            <!-- 2. Top Header: 6 AI Model Selector Tabs + Game Connection Badge -->
+            <header class="border-b border-slate-200 dark:border-darkborder bg-white/90 dark:bg-darkcard/90 backdrop-blur-md sticky top-0 z-20 shrink-0">
+                <div class="px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <!-- Mobile Menu Button -->
+                        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-darkhover shrink-0">
+                            <i data-lucide="menu" class="w-5 h-5"></i>
+                        </button>
+                        <!-- Expand Sidebar Button when collapsed on desktop -->
+                        <button id="expand-sidebar-btn" onclick="toggleSidebar(true)" title="ขยายแถบด้านข้าง" class="hidden p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover shrink-0">
+                            <i data-lucide="panel-left-open" class="w-4 h-4"></i>
+                        </button>
+
+                        <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">โมเดล AI:</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Header Controls: Console Button & Game Connection Badge -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="openConsoleModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-darkhover hover:bg-slate-200 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-darkborder transition-colors">
+                            <i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span class="hidden md:inline">คอนโซล (F9)</span>
+                            <span id="console-log-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400">0</span>
+                        </button>
+
+                        <!-- Game Connection Status Badge -->
+                        <button id="game-status-badge" onclick="openModal('connector-modal')" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border transition-all bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20">
+                            <span id="game-status-dot" class="w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0"></span>
+                            <span id="game-status-text" class="truncate max-w-[125px] sm:max-w-none">ยังไม่ได้เชื่อมเกม</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 6 AI Model Selector Tabs -->
+                <div id="model-tabs-bar" class="px-3 sm:px-5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+            </header>
+
+            <!-- 3. Luau AI Chat Area -->
+            <main id="chat-messages-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-5 space-y-5">
+                <!-- Welcome / Empty State -->
+                <div id="welcome-screen" class="max-w-3xl mx-auto py-6 sm:py-10 flex flex-col items-center text-center animate-fade-in">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-zinc-700 via-zinc-900 to-black border border-zinc-600 flex items-center justify-center text-white shadow-xl glow-accent mb-4">
+                        <i data-lucide="code-2" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-zinc-900 via-zinc-700 to-zinc-500 dark:from-white dark:via-zinc-200 dark:to-zinc-400 bg-clip-text text-transparent mb-2">
+                        MYOXM AI
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl mb-6 leading-relaxed">
+                        ผู้ช่วยสร้างโค้ด Roblox Lua / Luau (ServerScript, LocalScript, ModuleScript) เชื่อมต่อ Gemini API พร้อมปุ่มคัดลอกและกด <strong>รันในเกม (Send to Client)</strong> ส่งตรงเข้าคอนโซลจำลองได้ทันที
+                    </p>
+
+                    <!-- Starter Luau Prompts -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+                        <button onclick="useStarterPrompt('เขียนสคริปต์ Luau ระบบเก็บเหรียญและบันทึกข้อมูลด้วย DataStoreService พร้อม Leaderstats สำหรับ Roblox')" class="p-3.5 rounded-2xl bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200 dark:border-darkborder transition-all group">
+                            <div class="flex items-center gap-2 text-xs font-bold text-zinc-300 mb-1">
+                                <i data-lucide="database" class="w-4 h-4"></i>
+                                <span>DataStore & Leaderstats</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">เขียนสคริปต์เซฟข้อมูลเหรียญและเลเวลผู้เล่นอย่างปลอดภัย</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('สร้างระบบ RemoteEvent และ LocalScript สำหรับเปิด/ปิด GUI ร้านค้าและซื้อไอเทมใน Roblox')" class="p-3.5 rounded-2xl bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200 dark:border-darkborder transition-all group">
+                            <div class="flex items-center gap-2 text-xs font-bold text-zinc-300 mb-1">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                <span>Shop RemoteEvent & UI</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">สร้างระบบซื้อของผ่าน RemoteEvent ตรวจสอบฝั่ง Server</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('เขียนสคริปต์ Luau สร้างระบบ Dash พุ่งตัวพร้อม Cooldown และเอฟเฟกต์ TweenService')" class="p-3.5 rounded-2xl bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200 dark:border-darkborder transition-all group">
+                            <div class="flex items-center gap-2 text-xs font-bold text-zinc-300 mb-1">
+                                <i data-lucide="wind" class="w-4 h-4"></i>
+                                <span>Combat Dash & Tween</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">ระบบ Dash พุ่งตัวลื่นๆ พร้อมคูลดาวน์และ BodyVelocity / LinearVelocity</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('เขียนสคริปต์ Luau ตรวจจับการโกงความเร็ว (Speed Hack) และวาร์ปผู้เล่นกลับตำแหน่งเดิม')" class="p-3.5 rounded-2xl bg-white dark:bg-darkcard hover:bg-slate-100 dark:hover:bg-darkhover border border-slate-200 dark:border-darkborder transition-all group">
+                            <div class="flex items-center gap-2 text-xs font-bold text-zinc-300 mb-1">
+                                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                                <span>Anti-Cheat Server Guard</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">ระบบป้องกัน Speed/Teleport ฝั่งเซิร์ฟเวอร์สำหรับเกม Roblox</p>
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Chat Input Bar -->
+            <footer class="p-3 sm:p-4 bg-white dark:bg-darkcard border-t border-slate-200 dark:border-darkborder shrink-0">
+                <div class="max-w-4xl mx-auto">
+                    <!-- Guest Access Lock Banner -->
+                    <div id="guest-lock-banner" class="hidden mb-2.5 px-3.5 py-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-3 text-xs">
+                        <div class="flex items-center gap-2 text-rose-300 min-w-0">
+                            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400 shrink-0"></i>
+                            <span class="truncate">โหมดผู้เยี่ยมชมถูกจำกัดสิทธิ์ — กรุณาเข้าสู่ระบบก่อนใช้งาน AI, โมเดล, คอนโซล และเครื่องมือทั้งหมด</span>
+                        </div>
+                        <button type="button" onclick="openModal('auth-modal')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold shrink-0 transition-colors">
+                            เข้าสู่ระบบ
+                        </button>
+                    </div>
+
+                    <div id="chat-input-box" class="flex items-end gap-2 bg-slate-100 dark:bg-[#0d111a] border border-slate-200 dark:border-darkborder focus-within:border-zinc-500 rounded-2xl p-2 transition-colors">
+                        <textarea
+                            id="chat-input"
+                            rows="1"
+                            oninput="autoResizeTextarea(this)"
+                            onkeydown="handleChatKeydown(event)"
+                            placeholder="พิมพ์คำสั่งให้ช่วยเขียนโค้ด Roblox Luau เช่น 'สร้างระบบเก็บเหรียญพร้อม DataStore'..."
+                            class="flex-1 bg-transparent px-2.5 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 resize-none focus:outline-none max-h-36 leading-relaxed"
+                        ></textarea>
+                        <button
+                            id="send-chat-btn"
+                            type="button"
+                            onclick="sendChatMessage()"
+                            class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 shadow-md transition-all active:scale-95"
+                        >
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">ส่งข้อความ</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2 px-1 text-[11px] text-slate-400">
+                        <div class="flex items-center gap-2">
+                            <span>โมเดลที่เลือก: <strong id="active-model-label" class="text-zinc-200">DeepSeek V4.1</strong></span>
+                            <span>•</span>
+                            <span id="active-model-cost-label" class="font-mono text-amber-400">-1% / ข้อความ</span>
+                        </div>
+                        <span class="hidden sm:inline">Enter เพื่อส่ง · Shift + Enter ขึ้นบรรทัดใหม่</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. COMPLETE MODALS                                                    -->
+    <!-- ===================================================================== -->
+
+    <!-- A. Sign-In / Account Modal (Owner + Quick Demo + Google Login) -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl w-full max-w-md p-6 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-darkborder">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">บัญชีผู้ใช้ & เข้าสู่ระบบ</h3>
+                        <p class="text-[11px] text-slate-400">MYOXM Account & MCP Token</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('auth-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Current Session Info -->
+            <div id="auth-current-session" class="mt-4 p-3 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[10px] text-slate-400">บัญชีปัจจุบัน</p>
+                    <p id="modal-session-name" class="text-xs font-bold truncate">ผู้เยี่ยมชม (Guest)</p>
+                    <p id="modal-session-token" class="text-[10px] font-mono text-cyan-400 truncate">TOKEN: 2KAI-GUEST-TOKEN-8899</p>
+                </div>
+                <span id="modal-session-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-700 text-slate-200 shrink-0">GUEST</span>
+            </div>
+
+            <!-- Quick Demo & Google Login Buttons -->
+            <div class="grid grid-cols-2 gap-2.5 mt-4">
+                <button onclick="quickDemoLogin()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span>เข้าใช้งานด่วน (Demo)</span>
+                </button>
+                <button onclick="openGoogleLoginModal()" class="py-2.5 px-3 rounded-xl bg-white dark:bg-[#0e121b] hover:bg-slate-50 dark:hover:bg-darkhover text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-darkborder text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.765-5.17 3.765-9.72z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span>Google Account</span>
+                </button>
+            </div>
+
+            <!-- Custom User / System Owner Login Form -->
+            <form onsubmit="handleStandardOrOwnerLogin(event)" class="mt-4 pt-4 border-t border-slate-200 dark:border-darkborder space-y-3">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">ชื่อผู้ใช้ (Username)</label>
+                    <span class="text-[10px] font-mono text-slate-400">Account Login</span>
+                </div>
+                <input type="text" id="login-username-input" required placeholder="กรอกชื่อผู้ใช้" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder text-sm focus:outline-none focus:border-indigo-500">
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">รหัสผ่าน (จำเป็นสำหรับบัญชีพิเศษ)</label>
+                    <div class="relative">
+                        <input type="password" id="login-password-input" placeholder="เว้นว่างสำหรับบัญชีทั่วไป หรือกรอกรหัสผ่าน" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder text-sm font-mono focus:outline-none focus:border-indigo-500">
+                        <button type="button" onclick="togglePasswordVisibility('login-password-input', 'login-eye-icon')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1">
+                            <i id="login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="auth-error-msg" class="text-xs text-rose-400 hidden"></p>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm shadow-md transition-all">
+                    เข้าสู่ระบบ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- A2. Google Account Selection Modal -->
+    <div id="google-login-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-darkborder">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.765-5.17 3.765-9.72z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <h3 class="font-bold text-sm">เลือกบัญชี Google</h3>
+                </div>
+                <button onclick="closeModal('google-login-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-2">
+                <button onclick="completeGoogleLogin('LuauDev Studio', 'luaudev.studio@gmail.com')" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-100 dark:hover:bg-darkhover border border-transparent hover:border-slate-200 dark:hover:border-darkborder transition-all text-left">
+                    <div class="w-9 h-9 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shrink-0">L</div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold truncate">LuauDev Studio</p>
+                        <p class="text-[11px] text-slate-400 truncate">luaudev.studio@gmail.com</p>
+                    </div>
+                </button>
+
+                <button onclick="completeGoogleLogin('RobloxScripter TH', 'scripter.th@gmail.com')" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-100 dark:hover:bg-darkhover border border-transparent hover:border-slate-200 dark:hover:border-darkborder transition-all text-left">
+                    <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shrink-0">R</div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold truncate">RobloxScripter TH</p>
+                        <p class="text-[11px] text-slate-400 truncate">scripter.th@gmail.com</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- B. Connect Game Script Modal (Personal MCP Token + Live F9 Console) -->
+    <div id="connector-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl w-full max-w-2xl p-6 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-darkborder">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                        <i data-lucide="plug-zap" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">สคริปต์เชื่อมต่อเกม (MYOXM AGENT)</h3>
+                        <p class="text-xs text-slate-400">ใช้ MCP Token ส่วนตัวเพื่อเชื่อมต่อและรับคำสั่ง Luau จากเว็บ</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('connector-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Connection Status Banner -->
+            <div class="mt-4 p-4 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="conn-modal-icon" class="w-10 h-10 rounded-full bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="wifi-off" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p id="conn-modal-status-title" class="text-sm font-semibold text-rose-400 truncate">สถานะ: ยังไม่ได้เชื่อมต่อ</p>
+                        <p id="conn-modal-status-sub" class="text-xs text-slate-400 truncate">รอสัญญาณ Handshake จาก Roblox Client...</p>
+                    </div>
+                </div>
+                <button id="test-conn-btn" onclick="toggleClientConnectionSimulation()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition-colors">
+                    จำลองการเชื่อมต่อ Client
+                </button>
+            </div>
+
+            <!-- Personal MCP Token Box -->
+            <div class="mt-4">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">ลิงก์เว็บเชื่อมกับแอป (Short Bridge URL)</span>
+                    <span class="text-[11px] font-mono text-emerald-400">ai.myoxm.xyz</span>
+                </div>
+                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder mb-3">
+                    <code id="myoxm-short-link-code" class="text-xs font-mono text-emerald-400 flex-1 truncate">https://ai.myoxm.xyz</code>
+                    <button type="button" onclick="copyToClipboard('https://ai.myoxm.xyz', 'คัดลอกลิงก์ https://ai.myoxm.xyz แล้ว!')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 text-xs font-semibold shrink-0">คัดลอกลิงก์</button>
+                </div>
+
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">MCP Token ส่วนตัวของคุณ</span>
+                    <button onclick="regenerateMcpToken()" class="text-[11px] text-cyan-400 hover:underline flex items-center gap-1">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i> สร้าง Token ใหม่
+                    </button>
+                </div>
+                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder">
+                    <code id="personal-mcp-token" class="text-xs font-mono text-amber-400 flex-1 truncate">2KAI-GUEST-TOKEN-8899</code>
+                    <button onclick="copyPersonalToken()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-darkhover text-xs font-medium shrink-0">คัดลอก</button>
+                </div>
+            </div>
+
+            <!-- Luau Bridge Script Box -->
+            <div class="mt-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">สคริปต์เชื่อมต่อเกม Roblox (เลือกโหมดและคัดลอกไปใช้)</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="conn-mode-studio-btn" onclick="setConnectorScriptMode('studio')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition-colors">
+                            Roblox Studio (Server)
+                        </button>
+                        <button type="button" id="conn-mode-client-btn" onclick="setConnectorScriptMode('client')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200 dark:bg-darkhover text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+                            Client Executor
+                        </button>
+                        <button type="button" onclick="copyConnectorScript()" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-xs text-cyan-300 font-semibold flex items-center gap-1 transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกสคริปต์
+                        </button>
+                    </div>
+                </div>
+                <pre id="connector-code-text" class="p-3.5 rounded-2xl bg-[#090c12] border border-slate-800 text-xs font-mono text-cyan-300 overflow-x-auto leading-relaxed max-h-60 overflow-y-auto"></pre>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span>Studio: เปิด <strong>HttpService → Allow HTTP Requests</strong> และวางใน <code>ServerScriptService</code></span>
+                    <button type="button" onclick="sendCodeToClient(document.getElementById('connector-code-text').textContent, 'MYOXM Roblox Connector')" class="px-3 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-semibold flex items-center gap-1 transition-colors">
+                        <i data-lucide="play" class="w-3 h-3"></i> ทดสอบส่งสคริปต์เข้าคอนโซล
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loadstring Builder & Multi-Executor Templates -->
+            <div class="mt-5 pt-4 border-t border-slate-200 dark:border-darkborder space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i data-lucide="link-2" class="w-4 h-4 text-amber-400"></i>
+                            <span>ตัวสร้างลิงก์ Loadstring สำหรับตัวรันสคริปต์ (Executor)</span>
+                        </h4>
+                        <p class="text-[11px] text-slate-400">สร้างลิงก์ <code>loadstring(game:HttpGet(...))()</code> แบบเรียลไทม์ พร้อมผูก MCP Token ส่วนตัวอัตโนมัติ</p>
+                    </div>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">LIVE BUILDER</span>
+                </div>
+
+                <!-- Custom Raw / Bridge Endpoint Input -->
+                <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                        <label for="custom-raw-bridge-input" class="text-xs font-semibold text-slate-700 dark:text-slate-200">ลิงก์ Raw / Bridge Endpoint ของตัวเอง</label>
+                        <button type="button" onclick="resetCustomRawBridgeUrl()" class="text-[11px] text-cyan-400 hover:underline">รีเซ็ตค่าเริ่มต้น</button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input
+                            type="url"
+                            id="custom-raw-bridge-input"
+                            oninput="handleCustomLoadstringInput(this.value)"
+                            placeholder="https://raw.githubusercontent.com/... หรือ https://ai.myoxm.xyz/mcp/connect"
+                            class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500"
+                        >
+                        <button type="button" onclick="applyPresetRawEndpoint('https://raw.githubusercontent.com/myoxm-dev/roblox-scripts/main/loader.lua')" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-darkhover hover:bg-slate-300 dark:hover:bg-slate-700 text-[11px] font-medium shrink-0">
+                            ตัวอย่าง Raw GitHub
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400">รองรับลิงก์ตรง (Raw GitHub, Pastebin Raw, Rscripts/API) หรือลิงก์ Bridge ที่แนบ <code>token</code> และ <code>placeId</code></p>
+                </div>
+
+                <!-- Template 1: Direct / Universal Loadstring -->
+                <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-emerald-400">1. Direct / Universal Loadstring</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="copyLoadstringTemplate('direct')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-[11px] text-cyan-300 font-semibold flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> คัดลอกลิงก์
+                            </button>
+                            <button type="button" onclick="testRunLoadstringTemplate('direct')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] text-white font-semibold flex items-center gap-1">
+                                <i data-lucide="play" class="w-3 h-3"></i> ทดสอบรัน
+                            </button>
+                        </div>
+                    </div>
+                    <pre id="loadstring-direct-code" class="p-2.5 rounded-xl bg-[#090c12] border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto"></pre>
+                </div>
+
+                <!-- Template 2: Token + PlaceId Bridge Loadstring -->
+                <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-indigo-400">2. Token + PlaceId Bridge Loadstring</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="copyLoadstringTemplate('bridge')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-[11px] text-cyan-300 font-semibold flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> คัดลอกลิงก์
+                            </button>
+                            <button type="button" onclick="testRunLoadstringTemplate('bridge')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] text-white font-semibold flex items-center gap-1">
+                                <i data-lucide="play" class="w-3 h-3"></i> ทดสอบรัน
+                            </button>
+                        </div>
+                    </div>
+                    <pre id="loadstring-bridge-code" class="p-2.5 rounded-xl bg-[#090c12] border border-slate-800 text-[11px] font-mono text-indigo-300 overflow-x-auto"></pre>
+                </div>
+
+                <!-- Template 3: Multi-Executor Safe Wrapper -->
+                <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-amber-400">3. Multi-Executor Safe Wrapper (httpget / syn.request / request / HttpService)</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="copyLoadstringTemplate('wrapper')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-[11px] text-cyan-300 font-semibold flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> คัดลอกสคริปต์
+                            </button>
+                            <button type="button" onclick="testRunLoadstringTemplate('wrapper')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] text-white font-semibold flex items-center gap-1">
+                                <i data-lucide="play" class="w-3 h-3"></i> ทดสอบรัน
+                            </button>
+                        </div>
+                    </div>
+                    <pre id="loadstring-wrapper-code" class="p-2.5 rounded-xl bg-[#090c12] border border-slate-800 text-[11px] font-mono text-amber-200 overflow-x-auto max-h-48 overflow-y-auto leading-relaxed"></pre>
+                </div>
+            </div>
+
+            <!-- Live F9 Console inside Connector Modal -->
+            <div class="mt-4">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                        <i data-lucide="terminal" class="w-3.5 h-3.5"></i> Simulated In-Game F9 Console
+                    </span>
+                    <button onclick="openConsoleModal()" class="text-[11px] text-indigo-400 hover:underline">เปิดหน้าต่างคอนโซลเต็ม</button>
+                </div>
+                <div id="connector-mini-console" class="h-32 p-3 rounded-2xl bg-[#090c12] border border-slate-800 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-300">
+                    <div class="text-slate-500">[MCP] Waiting for Roblox Client heartbeat...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- C. Script Library Modal -->
+    <div id="scripts-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl animate-slide-up">
+            <div class="p-5 border-b border-slate-200 dark:border-darkborder flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">คลังสคริปต์สำเร็จรูป (MYOXM Script Library)</h3>
+                        <p class="text-xs text-slate-400">ค้นหา กรองหมวดหมู่ คัดลอก รันในเกม หรือส่งเข้าแชทให้ AI แก้ไข</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('scripts-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Search & Category Filter -->
+            <div class="p-4 border-b border-slate-200 dark:border-darkborder flex flex-col sm:flex-row gap-2.5 shrink-0">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="script-search-input" oninput="renderScriptLibrary()" placeholder="ค้นหาสคริปต์ Luau เช่น DataStore, ESP, AutoFarm, Shop..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder text-xs sm:text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <select id="script-category-filter" onchange="renderScriptLibrary()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder text-xs sm:text-sm focus:outline-none focus:border-indigo-500">
+                    <option value="ALL">ทุกหมวดหมู่</option>
+                    <option value="DataStore">DataStore</option>
+                    <option value="Combat & Movement">Combat & Movement</option>
+                    <option value="Admin & Security">Admin & Security</option>
+                    <option value="UI & Shop">UI & Shop</option>
+                    <option value="Visual & ESP">Visual & ESP</option>
+                </select>
+            </div>
+
+            <div id="script-library-grid" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </div>
+
+    <!-- D. Top-up AI Modal (Kasikornbank QR 065-3-46806-7 + TrueMoney Gift Envelope) -->
+    <div id="topup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl w-full max-w-lg p-6 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-darkborder">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">เติมพลัง AI & ปลดล็อก VIP</h3>
+                        <p class="text-xs text-slate-400">สแกน QR กสิกรไทย หรือซอง TrueMoney Wallet</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('topup-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Package Selector -->
+            <div class="grid grid-cols-3 gap-2.5 mt-4">
+                <button type="button" onclick="selectTopupPackage(20, 25, false, this)" class="topup-pkg-btn p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-500/10 text-center transition-all">
+                    <p class="text-sm font-bold text-indigo-400">฿20</p>
+                    <p class="text-xs font-semibold mt-0.5">+25% พลังงาน</p>
+                    <p class="text-[10px] text-slate-400">Starter Pack</p>
+                </button>
+                <button type="button" onclick="selectTopupPackage(50, 70, true, this)" class="topup-pkg-btn p-3 rounded-2xl border border-slate-200 dark:border-darkborder hover:border-indigo-400 text-center transition-all">
+                    <p class="text-sm font-bold text-cyan-400">฿50</p>
+                    <p class="text-xs font-semibold mt-0.5">+70% พลังงาน</p>
+                    <p class="text-[10px] text-amber-400 font-semibold">แถม VIP</p>
+                </button>
+                <button type="button" onclick="selectTopupPackage(100, 100, true, this)" class="topup-pkg-btn p-3 rounded-2xl border border-slate-200 dark:border-darkborder hover:border-indigo-400 text-center transition-all">
+                    <p class="text-sm font-bold text-purple-400">฿100</p>
+                    <p class="text-xs font-semibold mt-0.5">เต็ม 100%</p>
+                    <p class="text-[10px] text-amber-400 font-semibold">PRO + VIP</p>
+                </button>
+            </div>
+
+            <!-- Payment Method Tabs -->
+            <div class="grid grid-cols-2 gap-2 mt-4 p-1 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder">
+                <button id="tab-pay-qr" type="button" onclick="switchPaymentTab('qr')" class="py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition-all">
+                    QR กสิกรไทย
+                </button>
+                <button id="tab-pay-tm" type="button" onclick="switchPaymentTab('tm')" class="py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all">
+                    ซอง TrueMoney Wallet
+                </button>
+            </div>
+
+            <!-- Panel 1: Kasikornbank QR -->
+            <div id="pay-panel-qr" class="mt-4 space-y-3">
+                <div class="p-4 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder flex flex-col sm:flex-row items-center gap-4">
+                    <div class="shrink-0 p-2 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                        <canvas id="kbank-qr-canvas" class="w-36 h-36 sm:w-40 sm:h-40 rounded-xl block"></canvas>
+                        <img id="kbank-qr-fallback-img" src="https://placehold.co/160x160/ffffff/09090b?text=QR" onerror="this.onerror=null;this.src='https://placehold.co/160x160/ffffff/09090b?text=QR';" alt="QR Code บัญชีธนาคารกสิกรไทย" class="hidden w-36 h-36 sm:w-40 sm:h-40 rounded-xl object-contain">
+                    </div>
+                    <div class="flex-1 text-center sm:text-left min-w-0">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">ธนาคารกสิกรไทย (KBANK)</span>
+                        <p class="text-sm font-bold mt-1.5">นาย ณัฐพงศ์ ส.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">เลขที่บัญชี: <span class="font-mono font-bold text-emerald-400">065-3-46806-7</span></p>
+                        <p class="text-xs text-slate-400 mt-0.5">ยอดชำระ: <span id="qr-amount-label" class="font-mono font-bold text-amber-400">฿20</span></p>
+                        <button type="button" onclick="copyToClipboard('065-3-46806-7', 'คัดลอกเลขบัญชี 065-3-46806-7 แล้ว!')" class="mt-2.5 px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 text-xs font-semibold inline-flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกเลขบัญชี
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Slip Upload Verification -->
+                <div class="p-3.5 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0e121b]/60">
+                    <label class="block text-xs font-semibold mb-1.5">อัปโหลดสลิปโอนเงินเพื่อยืนยัน (Slip Upload Check)</label>
+                    <input type="file" id="slip-file-input" accept="image/*" onchange="handleSlipUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+                    <p id="slip-status-text" class="text-[11px] text-slate-400 mt-1.5">ยังไม่ได้แนบสลิป — เลือกไฟล์สลิปหรือกดยืนยันการโอนด้านล่าง</p>
+                </div>
+
+                <button type="button" onclick="confirmQrTopup()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-semibold text-sm shadow-md transition-all">
+                    ยืนยันการโอนเงิน & รับพลังงาน AI
+                </button>
+            </div>
+
+            <!-- Panel 2: TrueMoney Wallet Gift Envelope -->
+            <div id="topup-panel-truemoney" class="mt-4 space-y-3 hidden">
+                <div class="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-xs space-y-2">
+                    <p class="font-bold text-orange-300 flex items-center gap-1.5">
+                        <i data-lucide="gift" class="w-4 h-4"></i>
+                        <span>ส่งซองอั่งเปา TrueMoney Wallet</span>
+                    </p>
+                    <p class="text-slate-600 dark:text-[#cbd0da] leading-relaxed">
+                        สร้างซองของขวัญในแอป TrueMoney Wallet ตั้งค่าจำนวนผู้รับเป็น <strong>1 คน</strong> แล้ววางลิงก์ซองอั่งเปาด้านล่างเพื่อรับพลัง AI ทันที
+                    </p>
+                    <p class="text-[11px] text-amber-300/90">
+                        กรุณาวางลิงก์ซองอั่งเปา TrueMoney (`https://gift.truemoney.com/...`) ด้านล่างเพื่อตรวจสอบและรับพลัง AI ทันที
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">ลิงก์ซองของขวัญ TrueMoney Wallet</label>
+                    <input type="url" id="truemoney-link-input" placeholder="https://gift.truemoney.com/campaign/?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#111215] border border-slate-200 dark:border-darkborder text-xs font-mono focus:outline-none focus:border-orange-500">
+                </div>
+
+                <button type="button" onclick="confirmTrueMoneyTopup()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-white font-semibold text-sm shadow-md transition-all">
+                    ตรวจสอบซอง & เติมพลัง AI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- E. Redeem Code Modal -->
+    <div id="redeem-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl w-full max-w-md p-6 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-darkborder">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                        <i data-lucide="ticket" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">ใส่โค้ดแจก (Redeem Code)</h3>
+                        <p class="text-xs text-slate-400">รับโควตาพลังงาน AI หรือปลดล็อกระดับ VIP ทันที</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('redeem-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleRedeemCode(event)" class="mt-4 space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5 text-slate-500 dark:text-slate-400">กรอกโค้ดโปรโมชัน / โค้ดแจก</label>
+                    <input type="text" id="redeem-code-input" required placeholder="กรอกโค้ดโปรโมชัน / โค้ดแจก" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder text-sm font-mono uppercase focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div id="owner-recommended-codes-box" class="hidden flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                    <span>โค้ดแนะนำ (Owner เท่านั้น):</span>
+                    <button type="button" onclick="document.getElementById('redeem-code-input').value='FREE100'" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-darkhover font-mono text-indigo-400 hover:underline">FREE100</button>
+                    <button type="button" onclick="document.getElementById('redeem-code-input').value='VIP2026'" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-darkhover font-mono text-amber-400 hover:underline">VIP2026</button>
+                    <button type="button" onclick="document.getElementById('redeem-code-input').value='ZEIN50'" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-darkhover font-mono text-cyan-400 hover:underline">ZEIN50</button>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-semibold text-sm shadow-md transition-all">
+                    ยืนยันการใช้โค้ด
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- F. Admin Dashboard Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl w-full max-w-2xl p-6 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-darkborder">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-base">Admin Dashboard</h3>
+                            <span id="admin-role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400">ADMIN PANEL</span>
+                        </div>
+                        <p class="text-xs text-slate-400">เสกโควตา ปลดล็อก VIP สร้างโค้ดแจก และเพิ่มสคริปต์เข้าคลัง</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('admin-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-darkhover">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Quick Admin Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+                <button onclick="adminGrantQuota(50)" class="p-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-left transition-colors">
+                    <p class="text-xs font-bold text-emerald-400">+50% โควตา AI</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">เติมโควตาให้บัญชีปัจจุบัน</p>
+                </button>
+                <button onclick="adminGrantQuota(100)" class="p-3 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-left transition-colors">
+                    <p class="text-xs font-bold text-cyan-400">รีเซ็ตเต็ม 100%</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">ตั้งค่าโควตาพลังงาน 100%</p>
+                </button>
+                <button onclick="adminToggleVip()" class="p-3 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-left transition-colors">
+                    <p id="admin-vip-toggle-label" class="text-xs font-bold text-amber-400">สลับสถานะ VIP</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">ปลดล็อกโมเดล PRO/VIP ทั้งหมด</p>
+                </button>
+            </div>
+
+            <!-- Generate New Redeem Code -->
+            <form onsubmit="adminGenerateCode(event)" class="mt-4 p-4 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder space-y-3">
+                <p class="text-xs font-bold text-indigo-400">สร้างโค้ดแจกใหม่ (Generate Redeem Code)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input type="text" id="admin-new-code" required placeholder="ชื่อโค้ด เช่น VIP999" class="px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-xs font-mono uppercase">
+                    <input type="number" id="admin-new-quota" value="40" min="5" max="100" required placeholder="โควตา (%)" class="px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-xs font-mono">
+                    <select id="admin-new-vip" class="px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-xs">
+                        <option value="false">ไม่ปลดล็อก VIP</option>
+                        <option value="true">ปลดล็อก VIP ด้วย</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <div id="admin-custom-codes-list" class="flex flex-wrap gap-1 text-[10px] font-mono text-slate-400"></div>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">สร้างโค้ด</button>
+                </div>
+            </form>
+
+            <!-- Add Script to Library -->
+            <form onsubmit="adminAddScript(event)" class="mt-4 p-4 rounded-2xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder space-y-2.5">
+                <p class="text-xs font-bold text-purple-400">เพิ่มสคริปต์ใหม่เข้าคลังสคริปต์ (Add Script to Library)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="admin-script-title" required placeholder="ชื่อสคริปต์ Luau" class="px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-xs">
+                    <select id="admin-script-category" class="px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-xs">
+                        <option value="DataStore">DataStore</option>
+                        <option value="Combat & Movement">Combat & Movement</option>
+                        <option value="Admin & Security">Admin & Security</option>
+                        <option value="UI & Shop">UI & Shop</option>
+                        <option value="Visual & ESP">Visual & ESP</option>
+                    </select>
+                </div>
+                <input type="text" id="admin-script-desc" required placeholder="คำอธิบายสั้นๆ เกี่ยวกับสคริปต์" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-xs">
+                <textarea id="admin-script-code" rows="3" required placeholder="วางโค้ด Roblox Luau ที่นี่..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-xs font-mono"></textarea>
+                <button type="submit" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold">เพิ่มสคริปต์เข้าคลัง</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- G. PRO / VIP Lock Prompt Modal -->
+    <div id="vip-lock-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-amber-500/40 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl animate-slide-up">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="crown" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-bold text-lg text-amber-400">โมเดลระดับ PRO / VIP ถูกล็อก</h3>
+            <p id="vip-lock-model-name" class="text-xs font-mono text-slate-400 mt-1"></p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-3 leading-relaxed">
+                โมเดลระดับสูงนี้สำหรับสมาชิก <strong>VIP</strong> เท่านั้น คุณสามารถปลดล็อกได้โดยเติมพลังแพ็ก VIP, ใช้โค้ด <span class="font-mono text-amber-400">VIP2026</span> หรือเข้าสู่ระบบบัญชีเจ้าของระบบ
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button onclick="closeModal('vip-lock-modal'); openModal('redeem-modal');" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-darkhover hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
+                    ใส่โค้ด VIP2026
+                </button>
+                <button onclick="closeModal('vip-lock-modal'); openModal('topup-modal');" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs font-semibold">
+                    เติมเงินปลดล็อก VIP
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- H. Simulated In-Game F9 Console Modal -->
+    <div id="console-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-[#090c12] border border-slate-800 rounded-3xl w-full max-w-3xl h-[75vh] flex flex-col shadow-2xl animate-slide-up overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#101622] border-b border-slate-800 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <h3 class="font-mono font-bold text-sm text-slate-100">MYOXM — Live In-Game Console (F9)</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="clearConsoleLogs()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">ล้างหน้าจอ</button>
+                    <button onclick="closeModal('console-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="console-output-area" class="flex-1 p-4 overflow-y-auto font-mono text-xs space-y-1.5 text-slate-300">
+                <div class="text-slate-500">[SYSTEM] MYOXM MCP Console initialized. Ready for Luau execution...</div>
+            </div>
+
+            <div class="p-3 bg-[#0d111a] border-t border-slate-800 flex items-center gap-2 shrink-0">
+                <span class="text-emerald-400 font-mono text-xs pl-1">&gt;</span>
+                <input type="text" id="console-cmd-input" onkeydown="if(event.key==='Enter') runManualConsoleCmd()" placeholder="พิมพ์คำสั่ง Lua จำลอง เช่น print('Hello Roblox')" class="flex-1 bg-transparent text-xs font-mono text-emerald-300 focus:outline-none">
+                <button onclick="runManualConsoleCmd()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Execute</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- I. Discord Modal -->
+    <div id="discord-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-fade-in">
+        <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-3xl w-full max-w-md p-6 text-center shadow-2xl animate-slide-up">
+            <div class="w-16 h-16 rounded-2xl bg-[#5865F2]/20 text-[#5865F2] flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="message-circle" class="w-8 h-8"></i>
+            </div>
+            <h3 class="font-bold text-lg">ชุมชน Discord — MYOXM</h3>
+            <p class="text-xs text-slate-400 mt-1.5 mb-4 leading-relaxed">
+                เข้าร่วมชุมชนนักพัฒนา Luau แจกโค้ดโควตาฟรี แชร์สคริปต์ และรับอัปเดตระบบล่าสุดจากทีมงาน MYOXM
+            </p>
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-100 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder mb-4">
+                <code class="text-xs font-mono text-[#7289da] truncate">https://discord.gg/myoxm-ai</code>
+                <button onclick="copyToClipboard('https://discord.gg/myoxm-ai', 'คัดลอกลิงก์เชิญ Discord แล้ว!')" class="px-3 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752c4] text-white text-xs font-semibold shrink-0">
+                    คัดลอกลิงก์
+                </button>
+            </div>
+            <button onclick="closeModal('discord-modal')" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-darkhover text-xs font-semibold">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // Gemini API configuration (runtime provides key when empty)
+        const apiKey = "";
+        const STORAGE_KEY = "MYOXM_ROBLOX_AI_HUB_STATE_V1";
+        const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+
+        // 6 AI Models definition
+        const AI_MODELS = [
+            {
+                id: 'deepseek-v4.1',
+                name: 'DeepSeek V4.1',
+                cost: 1,
+                tag: '-1%',
+                badge: 'MAIN CODING',
+                tier: 'FREE',
+                advantage: 'ดีกว่าปกติตรง: เขียนและแก้บั๊กโค้ด Luau ได้แม่นและครบกว่า'
+            },
+            {
+                id: 'glm-5.3',
+                name: 'GLM 5.3',
+                cost: 0.5,
+                tag: '-0.5%',
+                badge: 'FAST ECON',
+                tier: 'FREE',
+                advantage: 'ดีกว่าปกติตรง: ตอบไวมากและใช้โควตาน้อยสุด (-0.5%)'
+            },
+            {
+                id: 'deepseek-v4.1-uncensored',
+                name: 'DeepSeek V4.1 Uncensored',
+                cost: 2,
+                tag: 'VIP',
+                badge: 'PRO / VIP',
+                tier: 'VIP',
+                advantage: 'ดีกว่าปกติตรง: ไม่ติดข้อจำกัด ตอบตรงประเด็นและอิสระกว่า'
+            },
+            {
+                id: 'deepseek-v4.1-flash-1017-abliteration',
+                name: 'deepseek-v4.1-flash-1017-abliteration',
+                cost: 1.5,
+                tag: 'VIP',
+                badge: 'PRO / VIP',
+                tier: 'VIP',
+                advantage: 'ดีกว่าปกติตรง: เร็วระดับ Flash และ gen โค้ดยืดหยุ่นกว่า'
+            },
+            {
+                id: 'gpt-6-luna',
+                name: 'GPT-6 Luna',
+                cost: 2.5,
+                tag: 'VIP',
+                badge: 'PRO / VIP',
+                tier: 'VIP',
+                advantage: 'ดีกว่าปกติตรง: วางระบบและโครงสร้างโค้ดได้เป็นระบบกว่า'
+            },
+            {
+                id: 'claude-haiku-5.5',
+                name: 'Claude Haiku 5.5',
+                cost: 1.5,
+                tag: 'VIP',
+                badge: 'PRO / VIP',
+                tier: 'VIP',
+                advantage: 'ดีกว่าปกติตรง: โค้ดสะอาด อ่านง่าย และแก้บั๊กไวกว่า'
+            }
+        ];
+
+        // Default Script Library items
+        const DEFAULT_SCRIPTS = [
+            {
+                title: 'ระบบ DataStore เซฟข้อมูลผู้เล่น (Leaderstats)',
+                category: 'DataStore',
+                desc: 'บันทึกค่า Coins และ Level อัตโนมัติด้วย DataStoreService พร้อม BindToClose ป้องกันข้อมูลหาย',
+                code: `local DataStoreService = game:GetService("DataStoreService")\nlocal PlayerData = DataStoreService:GetDataStore("MYOXM_PlayerData_v1")\n\ngame.Players.PlayerAdded:Connect(function(player)\n    local leaderstats = Instance.new("Folder", player)\n    leaderstats.Name = "leaderstats"\n    local coins = Instance.new("IntValue", leaderstats)\n    coins.Name = "Coins"\n    local success, data = pcall(function() return PlayerData:GetAsync(player.UserId) end)\n    if success and data then coins.Value = data end\nend)\n\ngame.Players.PlayerRemoving:Connect(function(player)\n    pcall(function() PlayerData:SetAsync(player.UserId, player.leaderstats.Coins.Value) end)\nend)`
+            },
+            {
+                title: 'ระบบ Anti-Cheat ตรวจจับ Speed & Teleport',
+                category: 'Admin & Security',
+                desc: 'ตรวจสอบระยะทางการเคลื่อนที่ของผู้เล่นทุกวินาทีฝั่งเซิร์ฟเวอร์ ป้องกันการวาร์ปหรือวิ่งเร็วผิดปกติ',
+                code: `game.Players.PlayerAdded:Connect(function(plr)\n    plr.CharacterAdded:Connect(function(char)\n        local hrp = char:WaitForChild("HumanoidRootPart")\n        local lastPos = hrp.Position\n        while char.Parent do\n            task.wait(1)\n            if (hrp.Position - lastPos).Magnitude > 65 then\n                hrp.CFrame = CFrame.new(lastPos)\n                warn("[MYOXM Anti-Cheat] Rubberbanded player:", plr.Name)\n            else\n                lastPos = hrp.Position\n            end\n        end\n    end)\nend)`
+            },
+            {
+                title: 'Player ESP & Highlight รอบตัวละคร',
+                category: 'Visual & ESP',
+                desc: 'สร้าง Highlight รอบตัวผู้เล่นอื่นในเซิร์ฟเวอร์สำหรับทดสอบหรือระบบมองเห็นในเกม',
+                code: `local Players = game:GetService("Players")\nlocal LocalPlayer = Players.LocalPlayer\n\nlocal function applyESP(player)\n    if player == LocalPlayer then return end\n    player.CharacterAdded:Connect(function(char)\n        local hl = Instance.new("Highlight")\n        hl.Name = "MYOXM_ESP"\n        hl.FillColor = Color3.fromRGB(244, 63, 94)\n        hl.OutlineColor = Color3.fromRGB(255, 255, 255)\n        hl.FillTransparency = 0.65\n        hl.Parent = char\n    end)\nend\n\nfor _, p in ipairs(Players:GetPlayers()) do applyESP(p) end\nPlayers.PlayerAdded:Connect(applyESP)`
+            }
+        ];
+
+        // Default Redeem Codes (Owner only)
+        const OWNER_ONLY_CODES = ['FREE100', 'VIP2026', 'ZEIN50'];
+        const DEFAULT_CODES = {
+            'FREE100': { quota: 100, vip: false, desc: 'รับโควตาพลังงาน AI เต็ม 100%', ownerOnly: true },
+            'VIP2026': { quota: 50, vip: true, desc: 'ปลดล็อกสถานะ VIP + โควตา +50%', ownerOnly: true },
+            'ZEIN50': { quota: 50, vip: false, desc: 'รับโควตาพลังงาน AI เพิ่ม +50%', ownerOnly: true }
+        };
+
+        // Format current local time as HH:MM:SS for console log timestamps
+        function nowTimeStr() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        // Persist current hub state to localStorage safely
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.warn('Failed to save state:', err);
+            }
+        }
+
+        // Application State
+        let state = {
+            theme: 'dark',
+            quota: 100,
+            isVip: false,
+            isOwner: false,
+            isClientConnected: false,
+            connectorMode: 'studio',
+            customBridgeUrl: 'https://ai.myoxm.xyz/mcp/connect',
+            selectedModelId: 'deepseek-v4.1',
+            user: {
+                isLoggedIn: false,
+                name: 'ผู้เยี่ยมชม (Guest)',
+                email: '',
+                role: 'GUEST',
+                token: '2KAI-GUEST-TOKEN-8899'
+            },
+            chats: [],
+            activeChatId: null,
+            customCodes: {},
+            redeemedCodes: [],
+            scripts: [...DEFAULT_SCRIPTS],
+            consoleLogs: [
+                { type: 'SYSTEM', text: 'MYOXM MCP Console initialized. Ready for Luau execution.', time: nowTimeStr() }
+            ],
+            selectedTopup: { amount: 20, quotaGain: 25, grantVip: false },
+            slipVerified: false
+        };
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            purgeExpiredChats();
+            applyTheme(state.theme);
+            renderModelTabs();
+            updateActiveModelLabels();
+            renderChatHistory();
+            renderActiveChat();
+            renderScriptLibrary();
+            renderAdminCodesList();
+            renderReplacementQrCode();
+            updateQuotaUI();
+            updateUserUI();
+            updateClientStatusUI();
+            renderConsoleLogs();
+            applyGuestAccessLockUI();
+            syncLoadstringBuilderUI();
+            lucide.createIcons();
+        });
+
+        // Render replacement QR Code pattern onto canvas cleanly
+        function renderReplacementQrCode() {
+            const canvas = document.getElementById('kbank-qr-canvas');
+            const fallbackImg = document.getElementById('kbank-qr-fallback-img');
+            if (!canvas) return;
+
+            try {
+                const size = 320;
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) throw new Error('Canvas 2D unavailable');
+
+                ctx.imageSmoothingEnabled = false;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+
+                const gridCount = 29;
+                const pad = 16;
+                const cell = (size - pad * 2) / gridCount;
+                const matrix = Array.from({ length: gridCount }, () => Array(gridCount).fill(0));
+
+                const drawFinder = (r0, c0) => {
+                    for (let r = -1; r <= 7; r++) {
+                        for (let c = -1; c <= 7; c++) {
+                            const rr = r0 + r;
+                            const cc = c0 + c;
+                            if (rr < 0 || rr >= gridCount || cc < 0 || cc >= gridCount) continue;
+                            const isBorder = r === -1 || r === 7 || c === -1 || c === 7;
+                            const isOuter = r === 0 || r === 6 || c === 0 || c === 6;
+                            const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                            matrix[rr][cc] = isBorder ? 0 : (isOuter || isInner ? 1 : 0);
+                        }
+                    }
+                };
+
+                drawFinder(0, 0);
+                drawFinder(0, gridCount - 7);
+                drawFinder(gridCount - 7, 0);
+
+                for (let i = 8; i < gridCount - 8; i++) {
+                    matrix[6][i] = i % 2 === 0 ? 1 : 0;
+                    matrix[i][6] = i % 2 === 0 ? 1 : 0;
+                }
+
+                const ar0 = 20;
+                const ac0 = 20;
+                for (let r = 0; r < 5; r++) {
+                    for (let c = 0; c < 5; c++) {
+                        const outer = r === 0 || r === 4 || c === 0 || c === 4;
+                        const center = r === 2 && c === 2;
+                        matrix[ar0 + r][ac0 + c] = outer || center ? 1 : 0;
+                    }
+                }
+
+                let seed = 888601782;
+                const nextBit = () => {
+                    seed = (seed * 1664525 + 1013904223) >>> 0;
+                    return (seed >>> 24) & 1;
+                };
+
+                for (let r = 0; r < gridCount; r++) {
+                    for (let c = 0; c < gridCount; c++) {
+                        const inTopLeft = r <= 7 && c <= 7;
+                        const inTopRight = r <= 7 && c >= gridCount - 8;
+                        const inBottomLeft = r >= gridCount - 7 && c <= 7;
+                        const inTiming = r === 6 || c === 6;
+                        const inAlign = r >= ar0 && r < ar0 + 5 && c >= ac0 && c < ac0 + 5;
+                        const inCenterQuiet = r >= 13 && r <= 15 && c >= 13 && c <= 15;
+                        if (inTopLeft || inTopRight || inBottomLeft || inTiming || inAlign) continue;
+                        if (inCenterQuiet) {
+                            matrix[r][c] = 0;
+                            continue;
+                        }
+                        const wave = ((r * 7 + c * 13) ^ (r * c)) % 3 === 0 ? 1 : 0;
+                        matrix[r][c] = nextBit() ^ wave;
+                    }
+                }
+
+                ctx.fillStyle = '#09090b';
+                for (let r = 0; r < gridCount; r++) {
+                    for (let c = 0; c < gridCount; c++) {
+                        if (matrix[r][c] === 1) {
+                            const x = Math.round(pad + c * cell);
+                            const y = Math.round(pad + r * cell);
+                            const w = Math.ceil(cell);
+                            const h = Math.ceil(cell);
+                            ctx.fillRect(x, y, w, h);
+                        }
+                    }
+                }
+            } catch (err) {
+                canvas.classList.add('hidden');
+                if (fallbackImg) fallbackImg.classList.remove('hidden');
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                state = {
+                    ...state,
+                    ...parsed,
+                    user: { ...state.user, ...(parsed.user || {}) },
+                    selectedTopup: { ...state.selectedTopup, ...(parsed.selectedTopup || {}) },
+                    scripts: Array.isArray(parsed.scripts) && parsed.scripts.length ? parsed.scripts : [...DEFAULT_SCRIPTS],
+                    chats: Array.isArray(parsed.chats) ? parsed.chats : [],
+                    consoleLogs: Array.isArray(parsed.consoleLogs) && parsed.consoleLogs.length ? parsed.consoleLogs : state.consoleLogs
+                };
+            } catch (e) {
+                console.warn('Failed to parse saved state:', e);
+            }
+        }
+
+        // Purge chats older than 2 days of inactivity
+        function purgeExpiredChats() {
+            const cutoff = Date.now() - TWO_DAYS_MS;
+            const beforeCount = state.chats.length;
+            state.chats = state.chats.filter(c => (c.updatedAt || c.createdAt || Date.now()) >= cutoff);
+            if (state.chats.length !== beforeCount) {
+                if (!state.chats.some(c => c.id === state.activeChatId)) {
+                    state.activeChatId = state.chats[0]?.id || null;
+                }
+                saveState();
+            }
+        }
+
+        // Toast helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const palette = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+                info: 'bg-slate-900/95 border-indigo-500/50 text-slate-100'
+            };
+            toast.className = `pointer-events-auto border rounded-2xl px-4 py-3 text-xs font-medium shadow-xl flex items-center gap-2.5 animate-slide-up ${palette[type] || palette.info}`;
+            toast.innerHTML = `<i data-lucide="bell" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        // Modal controls
+        function openModal(id) {
+            if (id === 'admin-modal' && !state.isOwner) {
+                showToast('เมนูแอดมินใช้งานได้เฉพาะบัญชี Owner เท่านั้น', 'error');
+                return;
+            }
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            if (id === 'redeem-modal') {
+                syncRedeemModalOwnerUI();
+            }
+            if (id === 'auth-modal') {
+                updateAuthModalSession();
+            }
+            if (id === 'admin-modal') {
+                updateAdminModalUI();
+            }
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Sidebar collapse / responsive drawer
+        function toggleSidebar(forceOpen = null) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const expandBtn = document.getElementById('expand-sidebar-btn');
+            const isMobile = window.innerWidth < 1024;
+
+            if (isMobile) {
+                const currentlyClosed = sidebar.classList.contains('-translate-x-full');
+                const open = forceOpen !== null ? forceOpen : currentlyClosed;
+                if (open) {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                }
+            } else {
+                const isHidden = sidebar.classList.contains('lg:hidden');
+                const show = forceOpen !== null ? forceOpen : isHidden;
+                if (show) {
+                    sidebar.classList.remove('lg:hidden');
+                    expandBtn.classList.add('hidden');
+                } else {
+                    sidebar.classList.add('lg:hidden');
+                    expandBtn.classList.remove('hidden');
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(state.theme);
+            saveState();
+        }
+
+        function applyTheme(theme) {
+            const root = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (theme === 'dark') {
+                root.classList.add('dark');
+                if (icon) icon.setAttribute('data-lucide', 'sun');
+            } else {
+                root.classList.remove('dark');
+                if (icon) icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        }
+
+        // Quota & VIP UI
+        function updateQuotaUI() {
+            if (!state.user.isLoggedIn) {
+                state.quota = 0;
+            }
+            const q = Math.max(0, Math.min(100, Number(state.quota.toFixed(1))));
+            state.quota = q;
+            const textEl = document.getElementById('quota-percent-text');
+            const barEl = document.getElementById('quota-progress-bar');
+            const vipBadge = document.getElementById('vip-status-badge');
+
+            if (textEl) {
+                textEl.textContent = `${q}%`;
+                textEl.className = `font-mono font-bold ${q > 35 ? 'text-emerald-400' : q > 15 ? 'text-amber-400' : 'text-rose-400'}`;
+            }
+            if (barEl) {
+                barEl.style.width = `${q}%`;
+            }
+            if (vipBadge) {
+                if (state.isOwner) {
+                    vipBadge.textContent = 'SYSTEM OWNER';
+                    vipBadge.className = 'px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold';
+                } else if (state.isVip) {
+                    vipBadge.textContent = 'VIP UNLOCKED';
+                    vipBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold';
+                } else {
+                    vipBadge.textContent = 'STANDARD';
+                    vipBadge.className = 'px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-300 font-semibold';
+                }
+            }
+            renderModelTabs();
+        }
+
+        // 6 AI Model Selector Tabs
+        function renderModelTabs() {
+            const bar = document.getElementById('model-tabs-bar');
+            if (!bar) return;
+
+            bar.innerHTML = AI_MODELS.map(model => {
+                const isSelected = state.selectedModelId === model.id;
+                const isLocked = !state.user.isLoggedIn || (model.tier === 'VIP' && !state.isVip && !state.isOwner);
+                const activeClasses = isSelected
+                    ? 'bg-zinc-800 text-white border-zinc-500 shadow-sm'
+                    : 'bg-slate-100 dark:bg-[#0e121b] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-darkborder hover:border-zinc-500';
+                const tooltipText = `${model.name} — ${model.advantage}`;
+
+                return `
+                    <button type="button" onclick="selectModel('${model.id}')" title="${escapeHtml(tooltipText)}" aria-label="${escapeHtml(tooltipText)}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium whitespace-nowrap transition-all shrink-0 ${activeClasses}">
+                        ${isLocked ? '<i data-lucide="lock" class="w-3 h-3 text-amber-400"></i>' : ''}
+                        <span>${escapeHtml(model.name)}</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.2 rounded ${isSelected ? 'bg-white/20 text-white' : isLocked ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-200 dark:bg-darkhover text-slate-500 dark:text-slate-400'}">${escapeHtml(model.tag)}</span>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectModel(modelId) {
+            if (!requireLoggedIn('กรุณาเข้าสู่ระบบก่อนเลือกโมเดล AI')) return;
+
+            const model = AI_MODELS.find(m => m.id === modelId);
+            if (!model) return;
+
+            if (model.tier === 'VIP' && !state.isVip && !state.isOwner) {
+                document.getElementById('vip-lock-model-name').textContent = `โมเดล: ${model.name} (${model.badge})`;
+                openModal('vip-lock-modal');
+                return;
+            }
+
+            state.selectedModelId = model.id;
+            updateActiveModelLabels();
+            renderModelTabs();
+            saveState();
+            showToast(`เปลี่ยนโมเดลเป็น ${model.name}`, 'info');
+        }
+
+        function updateActiveModelLabels() {
+            const model = AI_MODELS.find(m => m.id === state.selectedModelId) || AI_MODELS[0];
+            const nameEl = document.getElementById('active-model-label');
+            const costEl = document.getElementById('active-model-cost-label');
+            if (nameEl) nameEl.textContent = model.name;
+            if (costEl) costEl.textContent = state.isOwner ? '0% (Owner Free)' : `-${model.cost}% / ข้อความ`;
+        }
+
+        // Account / Owner Login & Sign Out All Devices
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (icon) icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                if (icon) icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function generateToken(prefix = '2KAI') {
+            const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+            return `${prefix}-${rand}-${Date.now().toString().slice(-4)}`;
+        }
+
+        function handleStandardOrOwnerLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('login-username-input').value.trim();
+            const passwordInput = document.getElementById('login-password-input').value;
+            const errEl = document.getElementById('auth-error-msg');
+            errEl.classList.add('hidden');
+            // System Owner credentials check (case-insensitive)
+            if (usernameInput.toLowerCase() === 'myoxmct77' || passwordInput.length > 0) {
+                if (usernameInput.toLowerCase() === 'myoxmct77' && passwordInput.toLowerCase() === '777000') {
+                    state.user = {
+                        isLoggedIn: true,
+                        name: 'System Owner',
+                        email: 'owner@myoxm.xyz',
+                        role: 'OWNER',
+                        token: generateToken('2KOWNER')
+                    };
+                    state.isOwner = true;
+                    state.isVip = true;
+                    state.quota = 100;
+                    applyGuestAccessLockUI();
+                    saveState();
+                    updateUserUI();
+                    updateQuotaUI();
+                    updateAuthModalSession();
+                    closeModal('auth-modal');
+                    showToast('เข้าสู่ระบบสำเร็จ!', 'success');
+                    return;
+                } else {
+                    errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            if (!usernameInput) return;
+
+            state.user = {
+                isLoggedIn: true,
+                name: usernameInput,
+                email: `${usernameInput.toLowerCase().replace(/[^a-z0-9]/g, '')}@myoxm.xyz`,
+                role: 'MEMBER',
+                token: generateToken('2KAI')
+            };
+            state.isOwner = false;
+            applyGuestAccessLockUI();
+            saveState();
+            updateUserUI();
+            updateAuthModalSession();
+            closeModal('auth-modal');
+            showToast(`เข้าสู่ระบบในนาม ${usernameInput} สำเร็จ!`, 'success');
+        }
+
+        function quickDemoLogin() {
+            state.user = {
+                isLoggedIn: true,
+                name: 'Demo Scripter',
+                email: 'demo@myoxm.xyz',
+                role: 'DEMO',
+                token: generateToken('2KDEMO')
+            };
+            state.isOwner = false;
+            state.quota = Math.max(state.quota, 100);
+            saveState();
+            updateUserUI();
+            updateQuotaUI();
+            applyGuestAccessLockUI();
+            updateAuthModalSession();
+            closeModal('auth-modal');
+            showToast('เข้าใช้งานด่วน (Demo) สำเร็จ!', 'success');
+        }
+
+        function openGoogleLoginModal() {
+            openModal('google-login-modal');
+        }
+
+        function completeGoogleLogin(name, email) {
+            state.user = {
+                isLoggedIn: true,
+                name,
+                email,
+                role: 'GOOGLE',
+                token: generateToken('2KGOOGLE')
+            };
+            state.isOwner = false;
+            state.quota = Math.max(state.quota, 100);
+            saveState();
+            updateUserUI();
+            updateQuotaUI();
+            applyGuestAccessLockUI();
+            updateAuthModalSession();
+            closeModal('google-login-modal');
+            closeModal('auth-modal');
+            showToast(`เชื่อมต่อ Google Account (${name}) เรียบร้อย!`, 'success');
+        }
+
+        function signOutAllDevices() {
+            state.user = {
+                isLoggedIn: false,
+                name: 'ผู้เยี่ยมชม (Guest)',
+                email: '',
+                role: 'GUEST',
+                token: '2KAI-GUEST-TOKEN-8899'
+            };
+            state.quota = 0;
+            state.isOwner = false;
+            state.isVip = false;
+            state.isClientConnected = false;
+            if (!AI_MODELS.find(m => m.id === state.selectedModelId && m.tier === 'FREE')) {
+                state.selectedModelId = 'deepseek-v4.1';
+            }
+            saveState();
+            updateUserUI();
+            updateQuotaUI();
+            applyGuestAccessLockUI();
+            updateActiveModelLabels();
+            updateClientStatusUI();
+            showToast('ออกจากระบบทุกอุปกรณ์แล้ว — ผู้เยี่ยมชมไม่สามารถใช้งานระบบได้จนกว่าจะเข้าสู่ระบบ', 'warning');
+        }
+
+        // Guard helper that blocks unauthenticated Guest users from using features
+        function requireLoggedIn(message = 'ผู้เยี่ยมชมไม่สามารถใช้งานระบบได้ กรุณาเข้าสู่ระบบก่อน') {
+            if (!state.user || !state.user.isLoggedIn) {
+                showToast(message, 'error');
+                openModal('auth-modal');
+                return false;
+            }
+            return true;
+        }
+
+        function applyGuestAccessLockUI() {
+            const isGuest = !state.user || !state.user.isLoggedIn;
+            const banner = document.getElementById('guest-lock-banner');
+            const inputBox = document.getElementById('chat-input-box');
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-chat-btn');
+
+            if (banner) {
+                banner.classList.toggle('hidden', !isGuest);
+            }
+            if (inputBox) {
+                inputBox.classList.toggle('opacity-60', isGuest);
+            }
+            if (chatInput) {
+                chatInput.disabled = isGuest;
+                chatInput.placeholder = isGuest
+                    ? 'กรุณาเข้าสู่ระบบก่อนพิมพ์คำสั่งใช้งาน MYOXM AI...'
+                    : "พิมพ์คำสั่งให้ช่วยเขียนโค้ด Roblox Luau เช่น 'สร้างระบบเก็บเหรียญพร้อม DataStore'...";
+            }
+            if (sendBtn) {
+                sendBtn.disabled = isGuest;
+            }
+            lucide.createIcons();
+        }
+
+        function updateUserUI() {
+            const avatar = document.getElementById('user-avatar');
+            const nameDisp = document.getElementById('user-name-display');
+            const roleSub = document.getElementById('user-role-sub');
+            const tokenBox = document.getElementById('personal-mcp-token');
+            const adminBtn = document.getElementById('admin-menu-btn');
+
+            if (adminBtn) {
+                adminBtn.classList.toggle('hidden', !state.isOwner);
+            }
+
+            const displayChar = state.user.name.charAt(0).toUpperCase() || 'G';
+            if (avatar) avatar.textContent = displayChar;
+            if (nameDisp) nameDisp.textContent = state.user.name;
+            if (roleSub) {
+                roleSub.textContent = state.user.isLoggedIn
+                    ? `${state.user.role} · ${state.user.token}`
+                    : 'คลิกเพื่อเข้าสู่ระบบ';
+            }
+            if (tokenBox) tokenBox.textContent = state.user.token;
+            renderConnectorScript();
+            renderLoadstringTemplates();
+        }
+
+        function sanitizeEndpointUrl(rawUrl) {
+            const trimmed = String(rawUrl || '').trim();
+            if (!trimmed) return 'https://ai.myoxm.xyz/mcp/connect';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed.replace(/^\/+/, '');
+        }
+
+        function buildBridgeUrlWithParams(baseUrl, token) {
+            const cleanBase = sanitizeEndpointUrl(baseUrl);
+            const safeToken = encodeURIComponent(String(token || '2KAI-GUEST-TOKEN-8899'));
+            const sep = cleanBase.includes('?') ? '&' : '?';
+            return `${cleanBase}${sep}token=${safeToken}&placeId=" .. tostring(game.PlaceId) .. "&executor=MYOXM`;
+        }
+
+        function buildLoadstringTemplates(rawUrl, token) {
+            const cleanUrl = sanitizeEndpointUrl(rawUrl);
+            const safeToken = String(token || '2KAI-GUEST-TOKEN-8899').replace(/"/g, '');
+            const escapedUrl = cleanUrl.replace(/"/g, '');
+
+            const direct = `loadstring(game:HttpGet("${escapedUrl}"))()`;
+
+            const bridge = `loadstring(game:HttpGet("${escapedUrl}${cleanUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(safeToken)}&placeId=" .. tostring(game.PlaceId)))()`;
+
+            const wrapper = [
+                `-- MYOXM Multi-Executor Safe Loadstring Wrapper`,
+                `local TARGET_URL = "${escapedUrl}"`,
+                `local MCP_TOKEN = "${safeToken}"`,
+                ``,
+                `local function fetchRemoteSource(url)`,
+                `    local sep = string.find(url, "?", 1, true) and "&" or "?"`,
+                `    local fullUrl = url .. sep .. "token=" .. MCP_TOKEN .. "&placeId=" .. tostring(game.PlaceId)`,
+                `    if type(httpget) == "function" then`,
+                `        local ok, res = pcall(httpget, fullUrl)`,
+                `        if ok and type(res) == "string" and #res > 0 then return res end`,
+                `    end`,
+                `    if game and game.HttpGet then`,
+                `        local ok, res = pcall(function() return game:HttpGet(fullUrl) end)`,
+                `        if ok and type(res) == "string" and #res > 0 then return res end`,
+                `    end`,
+                `    local reqFn = (syn and syn.request) or http_request or request or (fluxus and fluxus.request)`,
+                `    if type(reqFn) == "function" then`,
+                `        local ok, resp = pcall(reqFn, { Url = fullUrl, Method = "GET", Headers = { ["X-MYOXM-Token"] = MCP_TOKEN } })`,
+                `        if ok and type(resp) == "table" and type(resp.Body) == "string" and #resp.Body > 0 then return resp.Body end`,
+                `    end`,
+                `    local HttpService = game:GetService("HttpService")`,
+                `    local ok, body = pcall(function() return HttpService:GetAsync(fullUrl, true) end)`,
+                `    if ok and type(body) == "string" and #body > 0 then return body end`,
+                `    return nil`,
+                `end`,
+                ``,
+                `local source = fetchRemoteSource(TARGET_URL)`,
+                `assert(type(source) == "string" and #source > 0, "[MYOXM] Failed to fetch remote Luau source")`,
+                `local runner, loadErr = loadstring(source)`,
+                `assert(type(runner) == "function", "[MYOXM] Loadstring compile failed: " .. tostring(loadErr))`,
+                `task.spawn(runner)`
+            ].join('\n');
+
+            return { direct, bridge, wrapper };
+        }
+
+        function syncLoadstringBuilderUI() {
+            const input = document.getElementById('custom-raw-bridge-input');
+            if (input) {
+                input.value = state.customBridgeUrl || 'https://ai.myoxm.xyz/mcp/connect';
+            }
+            renderLoadstringTemplates();
+        }
+
+        function handleCustomLoadstringInput(val) {
+            state.customBridgeUrl = val;
+            saveState();
+            renderLoadstringTemplates();
+        }
+
+        function applyPresetRawEndpoint(presetUrl) {
+            state.customBridgeUrl = presetUrl;
+            saveState();
+            syncLoadstringBuilderUI();
+            showToast('อัปเดตลิงก์ตัวอย่าง Raw Endpoint แล้ว', 'info');
+        }
+
+        function resetCustomRawBridgeUrl() {
+            state.customBridgeUrl = 'https://ai.myoxm.xyz/mcp/connect';
+            saveState();
+            syncLoadstringBuilderUI();
+            showToast('รีเซ็ตลิงก์ Bridge เป็นค่าเริ่มต้นแล้ว', 'info');
+        }
+
+        function renderLoadstringTemplates() {
+            const templates = buildLoadstringTemplates(state.customBridgeUrl, state.user.token);
+            const directEl = document.getElementById('loadstring-direct-code');
+            const bridgeEl = document.getElementById('loadstring-bridge-code');
+            const wrapperEl = document.getElementById('loadstring-wrapper-code');
+            if (directEl) directEl.textContent = templates.direct;
+            if (bridgeEl) bridgeEl.textContent = templates.bridge;
+            if (wrapperEl) wrapperEl.textContent = templates.wrapper;
+        }
+
+        function getLoadstringSnippetByKey(key) {
+            const templates = buildLoadstringTemplates(state.customBridgeUrl, state.user.token);
+            if (key === 'bridge') return { code: templates.bridge, label: 'Token + PlaceId Loadstring' };
+            if (key === 'wrapper') return { code: templates.wrapper, label: 'Multi-Executor Safe Wrapper' };
+            return { code: templates.direct, label: 'Direct Loadstring' };
+        }
+
+        function copyLoadstringTemplate(key) {
+            const item = getLoadstringSnippetByKey(key);
+            copyToClipboard(item.code, `คัดลอก ${item.label} แล้ว!`);
+        }
+
+        function testRunLoadstringTemplate(key) {
+            const item = getLoadstringSnippetByKey(key);
+            sendCodeToClient(item.code, item.label);
+        }
+
+        function buildRobloxConnectorScript(mode, token) {
+            const safeToken = String(token || '2KAI-GUEST-TOKEN-8899').replace(/"/g, '');
+            const shortAppUrl = 'https://ai.myoxm.xyz';
+            if (mode === 'client') {
+                return [
+                    `-- MYOXM ROBLOX CLIENT CONNECTOR (Executor)`,
+                    `-- ลิงก์เว็บเชื่อมกับแอป: ${shortAppUrl}`,
+                    `local HttpService = game:GetService("HttpService")`,
+                    `local Players = game:GetService("Players")`,
+                    `local LocalPlayer = Players.LocalPlayer`,
+                    ``,
+                    `local APP_LINK = "${shortAppUrl}"`,
+                    `local MCP_TOKEN = "${safeToken}"`,
+                    `local BRIDGE_URL = APP_LINK .. "/mcp/connect?token=" .. MCP_TOKEN .. "&placeId=" .. tostring(game.PlaceId)`,
+                    ``,
+                    `print("[MYOXM] Connecting client (" .. LocalPlayer.Name .. ") via " .. APP_LINK .. " | Token:", MCP_TOKEN)`,
+                    `local ok, source = pcall(function()`,
+                    `    return game:HttpGet(BRIDGE_URL .. "&t=" .. tostring(os.clock()))`,
+                    `end)`,
+                    ``,
+                    `if ok and type(source) == "string" and #source > 0 then`,
+                    `    local fn, compileErr = loadstring(source)`,
+                    `    if fn then`,
+                    `        task.spawn(fn)`,
+                    `        print("[MYOXM] Bridge connected & executed successfully!")`,
+                    `    else`,
+                    `        warn("[MYOXM] Compile error:", compileErr)`,
+                    `    end`,
+                    `else`,
+                    `    warn("[MYOXM] Bridge offline or HTTP blocked:", source)`,
+                    `end`
+                ].join('\n');
+            }
+
+            return [
+                `-- MYOXM ROBLOX STUDIO SERVER CONNECTOR (ServerScriptService)`,
+                `-- ลิงก์เว็บเชื่อมกับแอป: ${shortAppUrl}`,
+                `-- หมายเหตุ: เปิด Game Settings -> Security -> Enable Studio Access to API Services & HTTP Requests`,
+                `local HttpService = game:GetService("HttpService")`,
+                `local Players = game:GetService("Players")`,
+                `local ReplicatedStorage = game:GetService("ReplicatedStorage")`,
+                ``,
+                `local APP_LINK = "${shortAppUrl}"`,
+                `local MCP_TOKEN = "${safeToken}"`,
+                `local ENDPOINT = APP_LINK .. "/mcp/connect?token=" .. MCP_TOKEN`,
+                ``,
+                `local remoteFolder = ReplicatedStorage:FindFirstChild("MYOXM_Bridge") or Instance.new("Folder")`,
+                `remoteFolder.Name = "MYOXM_Bridge"`,
+                `remoteFolder.Parent = ReplicatedStorage`,
+                ``,
+                `local execRemote = remoteFolder:FindFirstChild("ExecuteLuau") or Instance.new("RemoteEvent")`,
+                `execRemote.Name = "ExecuteLuau"`,
+                `execRemote.Parent = remoteFolder`,
+                ``,
+                `task.spawn(function()`,
+                `    while task.wait(5) do`,
+                `        local ok, response = pcall(function()`,
+                `            return HttpService:GetAsync(ENDPOINT .. "&placeId=" .. tostring(game.PlaceId) .. "&players=" .. tostring(#Players:GetPlayers()), true)`,
+                `        end)`,
+                `        if ok and response then`,
+                `            print("[MYOXM Studio] Heartbeat OK (" .. APP_LINK .. ") | Token:", MCP_TOKEN)`,
+                `        else`,
+                `            warn("[MYOXM Studio] Heartbeat retry:", response)`,
+                `        end`,
+                `    end`,
+                `end)`,
+                ``,
+                `execRemote.OnServerEvent:Connect(function(player, luauCode)`,
+                `    if type(luauCode) ~= "string" or #luauCode == 0 then return end`,
+                `    print("[MYOXM Studio] Received Luau from", player.Name)`,
+                `end)`
+            ].join('\n');
+        }
+
+        function setConnectorScriptMode(mode) {
+            state.connectorMode = mode === 'client' ? 'client' : 'studio';
+            saveState();
+            renderConnectorScript();
+        }
+
+        function renderConnectorScript() {
+            const connectorCode = document.getElementById('connector-code-text');
+            const studioBtn = document.getElementById('conn-mode-studio-btn');
+            const clientBtn = document.getElementById('conn-mode-client-btn');
+            const mode = state.connectorMode || 'studio';
+
+            if (connectorCode) {
+                connectorCode.textContent = buildRobloxConnectorScript(mode, state.user.token);
+            }
+            if (studioBtn && clientBtn) {
+                if (mode === 'client') {
+                    clientBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition-colors';
+                    studioBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200 dark:bg-darkhover text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors';
+                } else {
+                    studioBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition-colors';
+                    clientBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200 dark:bg-darkhover text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors';
+                }
+            }
+        }
+
+        function updateAuthModalSession() {
+            document.getElementById('modal-session-name').textContent = state.user.name;
+            document.getElementById('modal-session-token').textContent = `TOKEN: ${state.user.token}`;
+            const badge = document.getElementById('modal-session-badge');
+            badge.textContent = state.user.role;
+            badge.className = state.isOwner
+                ? 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 shrink-0'
+                : 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 shrink-0';
+        }
+
+        function regenerateMcpToken() {
+            state.user.token = generateToken(state.isOwner ? '2KOWNER' : '2KMCP');
+            saveState();
+            updateUserUI();
+            updateAuthModalSession();
+            showToast('สร้าง MCP Token ส่วนตัวใหม่แล้ว!', 'success');
+        }
+
+        function copyPersonalToken() {
+            copyToClipboard(state.user.token, 'คัดลอก MCP Token แล้ว!');
+        }
+
+        function copyConnectorScript() {
+            const text = document.getElementById('connector-code-text').textContent;
+            copyToClipboard(text, 'คัดลอกสคริปต์เชื่อมต่อเกมแล้ว!');
+        }
+
+        // Game Connection Simulation & Live Console
+        function updateClientStatusUI() {
+            const badge = document.getElementById('game-status-badge');
+            const dot = document.getElementById('game-status-dot');
+            const text = document.getElementById('game-status-text');
+            const btn = document.getElementById('test-conn-btn');
+            const modalIcon = document.getElementById('conn-modal-icon');
+            const modalTitle = document.getElementById('conn-modal-status-title');
+            const modalSub = document.getElementById('conn-modal-status-sub');
+
+            if (state.isClientConnected) {
+                badge.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border transition-all bg-emerald-500/10 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                text.textContent = 'เชื่อมต่อแล้ว: Roblox Client';
+                if (btn) btn.textContent = 'ตัดการเชื่อมต่อ Client';
+                if (modalIcon) {
+                    modalIcon.className = 'w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0';
+                    modalIcon.innerHTML = '<i data-lucide="wifi" class="w-5 h-5"></i>';
+                }
+                if (modalTitle) {
+                    modalTitle.className = 'text-sm font-semibold text-emerald-400 truncate';
+                    modalTitle.textContent = 'สถานะ: เชื่อมต่อแล้ว (Connected)';
+                }
+                if (modalSub) {
+                    modalSub.textContent = `Token: ${state.user.token} · พร้อมส่งสคริปต์ไปรัน`;
+                }
+            } else {
+                badge.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border transition-all bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20';
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0';
+                text.textContent = 'ยังไม่ได้เชื่อมเกม';
+                if (btn) btn.textContent = 'จำลองการเชื่อมต่อ Client';
+                if (modalIcon) {
+                    modalIcon.className = 'w-10 h-10 rounded-full bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0';
+                    modalIcon.innerHTML = '<i data-lucide="wifi-off" class="w-5 h-5"></i>';
+                }
+                if (modalTitle) {
+                    modalTitle.className = 'text-sm font-semibold text-rose-400 truncate';
+                    modalTitle.textContent = 'สถานะ: ยังไม่ได้เชื่อมต่อ';
+                }
+                if (modalSub) {
+                    modalSub.textContent = 'รอสัญญาณ Handshake จาก Roblox Client...';
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function toggleClientConnectionSimulation() {
+            state.isClientConnected = !state.isClientConnected;
+            saveState();
+            updateClientStatusUI();
+            if (state.isClientConnected) {
+                addConsoleLog('INFO', `MYOXM AGENT connected via Token ${state.user.token}`);
+                addConsoleLog('SUCCESS', 'Luau Executor & Studio Bridge handshake completed.');
+                showToast('เชื่อมต่อกับ Roblox Client สำเร็จ!', 'success');
+            } else {
+                addConsoleLog('WARN', 'Disconnected from Roblox Client.');
+                showToast('ตัดการเชื่อมต่อ Client แล้ว', 'info');
+            }
+        }
+
+        function addConsoleLog(type, text) {
+            state.consoleLogs.push({ type, text, time: nowTimeStr() });
+            if (state.consoleLogs.length > 150) state.consoleLogs.shift();
+            saveState();
+            renderConsoleLogs();
+        }
+
+        function renderConsoleLogs() {
+            const fullArea = document.getElementById('console-output-area');
+            const miniArea = document.getElementById('connector-mini-console');
+            const countBadge = document.getElementById('console-log-count');
+
+            if (countBadge) countBadge.textContent = String(state.consoleLogs.length);
+
+            const colorMap = {
+                INFO: 'text-cyan-400',
+                SUCCESS: 'text-emerald-400',
+                WARN: 'text-amber-400',
+                ERROR: 'text-rose-400',
+                SYSTEM: 'text-slate-400',
+                LUA: 'text-purple-300'
+            };
+
+            const html = state.consoleLogs.map(log => `
+                <div class="leading-relaxed break-all">
+                    <span class="text-slate-500">[${escapeHtml(log.time)}]</span>
+                    <span class="font-bold ${colorMap[log.type] || 'text-slate-300'}">[${escapeHtml(log.type)}]</span>
+                    <span>${escapeHtml(log.text)}</span>
+                </div>
+            `).join('');
+
+            if (fullArea) {
+                fullArea.innerHTML = html;
+                fullArea.scrollTop = fullArea.scrollHeight;
+            }
+            if (miniArea) {
+                miniArea.innerHTML = html;
+                miniArea.scrollTop = miniArea.scrollHeight;
+            }
+        }
+
+        function openConsoleModal() {
+            renderConsoleLogs();
+            openModal('console-modal');
+        }
+
+        function clearConsoleLogs() {
+            state.consoleLogs = [{ type: 'SYSTEM', text: 'Console cleared.', time: nowTimeStr() }];
+            saveState();
+            renderConsoleLogs();
+        }
+
+        function runManualConsoleCmd() {
+            if (!requireLoggedIn('กรุณาเข้าสู่ระบบก่อนรันคำสั่งในคอนโซล')) return;
+            const input = document.getElementById('console-cmd-input');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            input.value = '';
+            sendCodeToClient(cmd, 'Console Cmd');
+        }
+
+        function sendCodeToClient(code, sourceLabel = 'Luau Script') {
+            if (!requireLoggedIn('กรุณาเข้าสู่ระบบก่อนส่งสคริปต์ไปรันในเกม')) return;
+            if (!state.isClientConnected) {
+                state.isClientConnected = true;
+                updateClientStatusUI();
+                addConsoleLog('INFO', `MYOXM AGENT connected via Token ${state.user.token}`);
+            }
+            addConsoleLog('LUA', `Executing [${sourceLabel}] (${code.length} chars)...`);
+
+            const printMatch = code.match(/print\(["'](.+?)["']\)/);
+            if (printMatch && printMatch[1]) {
+                addConsoleLog('SUCCESS', `Output: ${printMatch[1]}`);
+            } else {
+                addConsoleLog('SUCCESS', `Thread spawned successfully in Roblox Luau VM.`);
+            }
+            showToast('ส่งสคริปต์ไปรันในคอนโซลเกมแล้ว!', 'success');
+        }
+
+        // Chat History & Messaging
+        function createNewChat() {
+            if (!requireLoggedIn('กรุณาเข้าสู่ระบบก่อนสร้างแชทใหม่')) return;
+            const id = 'chat_' + Date.now();
+            const newChat = {
+                id,
+                title: 'แชท Luau ใหม่',
+                createdAt: Date.now(),
+                updatedAt: Date.now(),
+                messages: []
+            };
+            state.chats.unshift(newChat);
+            state.activeChatId = id;
+            saveState();
+            renderChatHistory();
+            renderActiveChat();
+            if (window.innerWidth < 1024) toggleSidebar(false);
+        }
+
+        function selectChat(chatId) {
+            state.activeChatId = chatId;
+            const chat = state.chats.find(c => c.id === chatId);
+            if (chat) chat.updatedAt = Date.now();
+            saveState();
+            renderChatHistory();
+            renderActiveChat();
+            if (window.innerWidth < 1024) toggleSidebar(false);
+        }
+
+        function deleteChat(event, chatId) {
+            event.stopPropagation();
+            state.chats = state.chats.filter(c => c.id !== chatId);
+            if (state.activeChatId === chatId) {
+                state.activeChatId = state.chats[0]?.id || null;
+            }
+            saveState();
+            renderChatHistory();
+            renderActiveChat();
+            showToast('ลบประวัติการแชทแล้ว', 'info');
+        }
+
+        function renderChatHistory() {
+            const listEl = document.getElementById('chat-history-list');
+            const badgeEl = document.getElementById('chat-count-badge');
+            if (!listEl) return;
+
+            if (badgeEl) badgeEl.textContent = String(state.chats.length);
+
+            if (state.chats.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 px-2">ยังไม่มีประวัติการแชท<br>เริ่มพิมพ์คำสั่ง Luau ด้านล่างได้เลย</p>`;
+                return;
+            }
+
+            listEl.innerHTML = state.chats.map(chat => {
+                const active = chat.id === state.activeChatId;
+                return `
+                    <div onclick="selectChat('${chat.id}')" class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer text-xs transition-colors ${active ? 'bg-indigo-600/15 text-indigo-400 border border-indigo-500/30 font-semibold' : 'hover:bg-slate-100 dark:hover:bg-darkhover text-slate-700 dark:text-slate-300'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 opacity-70"></i>
+                            <span class="truncate">${escapeHtml(chat.title)}</span>
+                        </div>
+                        <button onclick="deleteChat(event, '${chat.id}')" title="ลบแชท" class="opacity-60 hover:opacity-100 hover:text-rose-400 p-1 rounded shrink-0">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderActiveChat() {
+            const container = document.getElementById('chat-messages-container');
+            const welcome = document.getElementById('welcome-screen');
+            if (!container) return;
+
+            const chat = state.chats.find(c => c.id === state.activeChatId);
+            if (!chat || chat.messages.length === 0) {
+                container.innerHTML = '';
+                if (welcome) {
+                    container.appendChild(welcome);
+                    welcome.classList.remove('hidden');
+                }
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = '';
+            chat.messages.forEach(msg => appendMessageNode(msg.role, msg.content, msg.modelName));
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function appendMessageNode(role, content, modelName = '') {
+            const container = document.getElementById('chat-messages-container');
+            const welcome = document.getElementById('welcome-screen');
+            if (welcome) welcome.classList.add('hidden');
+
+            const row = document.createElement('div');
+            row.className = `flex gap-3 animate-fade-in ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            if (role === 'user') {
+                row.innerHTML = `
+                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-zinc-800 to-zinc-950 border border-zinc-700 text-white px-4 py-3 text-sm shadow-md leading-relaxed">
+                        ${escapeHtml(content).replace(/\n/g, '<br>')}
+                    </div>
+                `;
+            } else {
+                const formattedBody = formatAiResponse(content);
+                row.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-900 border border-zinc-600 flex items-center justify-center text-white shrink-0 mt-1 shadow">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="max-w-[92%] sm:max-w-[82%] flex flex-col gap-1 min-w-0">
+                        <div class="flex items-center gap-2 px-1">
+                            <span class="text-xs font-bold text-zinc-200">MYOXM AI</span>
+                            ${modelName ? `<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${escapeHtml(modelName)}</span>` : ''}
+                        </div>
+                        <div class="rounded-2xl rounded-tl-sm bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder px-4 py-3.5 text-sm shadow-sm markdown-body overflow-hidden">
+                            ${formattedBody}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        // Format code blocks with Copy Code + Run in Game (Send to Client) buttons
+        function formatAiResponse(rawText) {
+            const blocks = [];
+            const tokenized = rawText.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+                const idx = blocks.length;
+                blocks.push({ lang: lang || 'luau', code: code.trim() });
+                return `@@CODEBLOCK_${idx}@@`;
+            });
+
+            let html = escapeHtml(tokenized)
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`\n]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-cyan-400 text-xs">$1</code>')
+                .replace(/\n/g, '<br>');
+
+            blocks.forEach((b, idx) => {
+                const encodedCode = encodeURIComponent(b.code);
+                const blockHtml = `
+                    <pre class="my-3 rounded-xl overflow-hidden border border-slate-800 bg-[#090c12]">
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 bg-[#111726] border-b border-slate-800 text-xs">
+                            <span class="font-mono text-cyan-400 font-semibold uppercase">${escapeHtml(b.lang)}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyEncodedCode('${encodedCode}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium flex items-center gap-1 transition-colors">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    <span>คัดลอกโค้ด</span>
+                                </button>
+                                <button type="button" onclick="runEncodedCodeInGame('${encodedCode}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold flex items-center gap-1 transition-colors">
+                                    <i data-lucide="play" class="w-3 h-3"></i>
+                                    <span>รันในเกม (Send to Client)</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-3.5 overflow-x-auto text-xs font-mono text-emerald-200 leading-relaxed">${escapeHtml(b.code)}</div>
+                    </pre>
+                `;
+                html = html.replace(`@@CODEBLOCK_${idx}@@`, blockHtml);
+            });
+
+            return html;
+        }
+
+        function copyEncodedCode(encoded) {
+            copyToClipboard(decodeURIComponent(encoded), 'คัดลอกโค้ด Luau แล้ว!');
+        }
+
+        function runEncodedCodeInGame(encoded) {
+            sendCodeToClient(decodeURIComponent(encoded), 'AI Generated Luau');
+        }
+
+        function useStarterPrompt(prompt) {
+            if (!requireLoggedIn('ผู้เยี่ยมชมไม่สามารถใช้งานคำสั่งเริ่มต้นได้ กรุณาเข้าสู่ระบบก่อน')) return;
+            const input = document.getElementById('chat-input');
+            input.value = prompt;
+            autoResizeTextarea(input);
+            sendChatMessage();
+        }
+
+        function handleChatKeydown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendChatMessage();
+            }
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+        }
+
+        async function sendChatMessage() {
+            if (!requireLoggedIn('ผู้เยี่ยมชมไม่สามารถส่งข้อความแชทได้ กรุณาเข้าสู่ระบบก่อน')) return;
+            const input = document.getElementById('chat-input');
+            const prompt = input.value.trim();
+            if (!prompt) return;
+
+            const model = AI_MODELS.find(m => m.id === state.selectedModelId) || AI_MODELS[0];
+            if (model.tier === 'VIP' && !state.isVip && !state.isOwner) {
+                document.getElementById('vip-lock-model-name').textContent = `โมเดล: ${model.name} (${model.badge})`;
+                openModal('vip-lock-modal');
+                return;
+            }
+
+            const cost = state.isOwner ? 0 : model.cost;
+            if (state.quota < cost) {
+                showToast('โควตาพลังงาน AI ไม่เพียงพอ กรุณาเติมพลังหรือใส่โค้ดแจก', 'warning');
+                openModal('topup-modal');
+                return;
+            }
+
+            let chat = state.chats.find(c => c.id === state.activeChatId);
+            if (!chat) {
+                chat = {
+                    id: 'chat_' + Date.now(),
+                    title: prompt.slice(0, 32),
+                    createdAt: Date.now(),
+                    updatedAt: Date.now(),
+                    messages: []
+                };
+                state.chats.unshift(chat);
+                state.activeChatId = chat.id;
+            } else if (chat.messages.length === 0) {
+                chat.title = prompt.slice(0, 32);
+            }
+            chat.updatedAt = Date.now();
+
+            state.quota = Math.max(0, Number((state.quota - cost).toFixed(1)));
+            updateQuotaUI();
+
+            chat.messages.push({ role: 'user', content: prompt });
+            input.value = '';
+            input.style.height = 'auto';
+            saveState();
+            renderChatHistory();
+            appendMessageNode('user', prompt);
+
+            const sendBtn = document.getElementById('send-chat-btn');
+            sendBtn.disabled = true;
+            const container = document.getElementById('chat-messages-container');
+            const typingRow = document.createElement('div');
+            typingRow.id = 'ai-typing-indicator';
+            typingRow.className = 'flex gap-3 items-center animate-fade-in';
+            typingRow.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white shrink-0">
+                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder px-4 py-2.5 text-xs text-slate-400">
+                    กำลังประมวลผลโค้ด Luau ด้วย <span class="text-indigo-400 font-semibold">${escapeHtml(model.name)}</span>...
+                </div>
+            `;
+            container.appendChild(typingRow);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+
+            try {
+                const replyText = await generateLuauReply(chat.messages, model.name);
+                typingRow.remove();
+                chat.messages.push({ role: 'assistant', content: replyText, modelName: model.name });
+                chat.updatedAt = Date.now();
+                saveState();
+                appendMessageNode('assistant', replyText, model.name);
+            } catch (err) {
+                typingRow.remove();
+                const fallbackReply = buildLocalLuauFallback(prompt, model.name);
+                chat.messages.push({ role: 'assistant', content: fallbackReply, modelName: model.name });
+                chat.updatedAt = Date.now();
+                saveState();
+                appendMessageNode('assistant', fallbackReply, model.name);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        // Gemini API call with exponential backoff
+        async function generateLuauReply(messages, modelLabel) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const systemInstruction = {
+                parts: [{
+                    text: `คุณคือ AI ผู้เชี่ยวชาญการพัฒนาเกม Roblox (Lua / Luau, ServerScript, LocalScript, ModuleScript) ประจำ MYOXM โดยกำลังตอบในนามโมเดล ${modelLabel} ตอบเป็นภาษาไทย กระชับ ชัดเจน และใส่โค้ด Luau ในบล็อก \`\`\`lua ... \`\`\` เสมอ`
+                }]
+            };
+            const contents = messages.map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.content }]
+            }));
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents, systemInstruction })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                }
+                if (attempt < delays.length) {
+                    await new Promise(r => setTimeout(r, delays[attempt]));
+                }
+            }
+            throw new Error('Gemini API unavailable');
+        }
+
+        function buildLocalLuauFallback(prompt, modelName) {
+            return `สร้างตัวอย่างโค้ด Roblox Luau สำหรับคำสั่ง: **${escapeHtml(prompt)}** (โหมดสำรอง ${escapeHtml(modelName)})\n\n` +
+                `\`\`\`lua\n-- MYOXM Luau Script\nlocal Players = game:GetService("Players")\n\nPlayers.PlayerAdded:Connect(function(player)\n    print("[MYOXM] Player joined:", player.Name)\nend)\n\`\`\`\n\n` +
+                `วางสคริปต์นี้ใน **ServerScriptService** หรือกด **รันในเกม (Send to Client)** เพื่อทดสอบในคอนโซลจำลองได้เลยครับ`;
+        }
+
+        // Script Library rendering & actions
+        function renderScriptLibrary() {
+            const grid = document.getElementById('script-library-grid');
+            if (!grid) return;
+
+            const q = (document.getElementById('script-search-input')?.value || '').trim().toLowerCase();
+            const cat = document.getElementById('script-category-filter')?.value || 'ALL';
+
+            const filtered = state.scripts.filter(item => {
+                const matchCat = cat === 'ALL' || item.category === cat;
+                const matchQuery = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.desc.toLowerCase().includes(q) ||
+                    item.category.toLowerCase().includes(q);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">ไม่พบสคริปต์ที่ตรงกับเงื่อนไขการค้นหา</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((s, index) => {
+                const encCode = encodeURIComponent(s.code);
+                const encTitle = encodeURIComponent(s.title);
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#0e121b] border border-slate-200 dark:border-darkborder flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">${escapeHtml(s.category)}</span>
+                                <span class="text-[10px] font-mono text-slate-400">#${index + 1}</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100">${escapeHtml(s.title)}</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(s.desc)}</p>
+                            <pre class="mt-2.5 p-2.5 rounded-xl bg-[#090c12] border border-slate-800 text-[11px] font-mono text-emerald-300 max-h-28 overflow-auto">${escapeHtml(s.code)}</pre>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                            <button type="button" onclick="copyEncodedCode('${encCode}')" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-darkhover hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-medium flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
+                            </button>
+                            <button type="button" onclick="runEncodedCodeInGame('${encCode}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i> รันในเกม
+                            </button>
+                            <button type="button" onclick="sendScriptToChatForEdit('${encTitle}', '${encCode}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 ml-auto">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ส่งเข้าแชทให้ AI แก้ไข
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function sendScriptToChatForEdit(encTitle, encCode) {
+            if (!requireLoggedIn('กรุณาเข้าสู่ระบบก่อนส่งสคริปต์เข้าแชท')) return;
+            const title = decodeURIComponent(encTitle);
+            const code = decodeURIComponent(encCode);
+            closeModal('scripts-modal');
+            const input = document.getElementById('chat-input');
+            input.value = `ช่วยปรับปรุงและอธิบายสคริปต์ Luau "${title}" นี้ให้หน่อยครับ:\n\`\`\`lua\n${code}\n\`\`\``;
+            autoResizeTextarea(input);
+            input.focus();
+            showToast('ส่งโค้ดสคริปต์ลงช่องแชทแล้ว', 'info');
+        }
+
+        // Top-up: Kasikornbank QR (065-3-46806-7) + TrueMoney Envelope
+        function selectTopupPackage(amount, quotaGain, grantVip, btnEl) {
+            state.selectedTopup = { amount, quotaGain, grantVip };
+            document.querySelectorAll('.topup-pkg-btn').forEach(b => {
+                b.className = 'topup-pkg-btn p-3 rounded-2xl border border-slate-200 dark:border-darkborder hover:border-indigo-400 text-center transition-all';
+            });
+            if (btnEl) {
+                btnEl.className = 'topup-pkg-btn p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-500/10 text-center transition-all';
+            }
+            const amtLabel = document.getElementById('qr-amount-label');
+            if (amtLabel) amtLabel.textContent = `฿${amount}`;
+        }
+
+        function switchPaymentTab(tab) {
+            const qrBtn = document.getElementById('tab-pay-qr');
+            const tmBtn = document.getElementById('tab-pay-tm');
+            const qrPanel = document.getElementById('pay-panel-qr');
+            const tmPanel = document.getElementById('topup-panel-truemoney');
+
+            if (tab === 'qr') {
+                if (qrBtn) qrBtn.className = 'py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition-all';
+                if (tmBtn) tmBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all';
+                if (qrPanel) qrPanel.classList.remove('hidden');
+                if (tmPanel) tmPanel.classList.add('hidden');
+            } else {
+                if (tmBtn) tmBtn.className = 'py-2 rounded-xl text-xs font-bold bg-amber-500 text-white transition-all';
+                if (qrBtn) qrBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all';
+                if (tmPanel) tmPanel.classList.remove('hidden');
+                if (qrPanel) qrPanel.classList.add('hidden');
+            }
+        }
+
+        function handleSlipUpload(event) {
+            const file = event.target.files?.[0];
+            const statusText = document.getElementById('slip-status-text');
+            if (!file) {
+                state.slipVerified = false;
+                statusText.textContent = 'ยังไม่ได้แนบสลิป — เลือกไฟล์สลิปหรือกดยืนยันการโอนด้านล่าง';
+                return;
+            }
+            state.slipVerified = true;
+            statusText.innerHTML = `<span class="text-emerald-400 font-semibold">ตรวจพบไฟล์สลิป: ${escapeHtml(file.name)} (${(file.size / 1024).toFixed(1)} KB) พร้อมยืนยัน</span>`;
+        }
+
+        function confirmQrTopup() {
+            const { amount, quotaGain, grantVip } = state.selectedTopup;
+            state.quota = Math.min(100, Number((state.quota + quotaGain).toFixed(1)));
+            if (grantVip) state.isVip = true;
+            state.slipVerified = false;
+            const slipInput = document.getElementById('slip-file-input');
+            if (slipInput) slipInput.value = '';
+            document.getElementById('slip-status-text').textContent = 'ยังไม่ได้แนบสลิป — เลือกไฟล์สลิปหรือกดยืนยันการโอนด้านล่าง';
+
+            saveState();
+            updateQuotaUI();
+            closeModal('topup-modal');
+            showToast(`เติมเงิน ฿${amount} สำเร็จ! +${quotaGain}% โควตา${grantVip ? ' และปลดล็อก VIP' : ''}`, 'success');
+        }
+
+        function confirmTrueMoneyTopup() {
+            const linkVal = document.getElementById('truemoney-link-input').value.trim();
+            if (!linkVal) {
+                showToast('กรุณาวางลิงก์ซอง TrueMoney Wallet ก่อนครับ', 'error');
+                return;
+            }
+            const { quotaGain, grantVip } = state.selectedTopup;
+            state.quota = Math.min(100, Number((state.quota + quotaGain).toFixed(1)));
+            if (grantVip) state.isVip = true;
+            document.getElementById('truemoney-link-input').value = '';
+            saveState();
+            updateQuotaUI();
+            closeModal('topup-modal');
+            showToast(`ยืนยันซอง TrueMoney Wallet สำเร็จ! +${quotaGain}% โควตา${grantVip ? ' และปลดล็อก VIP' : ''}`, 'success');
+        }
+
+        // Redeem Code System (FREE100, VIP2026, ZEIN50 restricted to Owner + Admin created codes)
+        function syncRedeemModalOwnerUI() {
+            const box = document.getElementById('owner-recommended-codes-box');
+            const input = document.getElementById('redeem-code-input');
+            if (box) {
+                box.classList.toggle('hidden', !state.isOwner);
+                box.classList.toggle('flex', state.isOwner);
+            }
+            if (input) {
+                input.placeholder = state.isOwner
+                    ? 'เช่น FREE100, VIP2026, ZEIN50 หรือโค้ดที่สร้าง'
+                    : 'กรอกโค้ดโปรโมชัน / โค้ดแจก';
+            }
+        }
+
+        function handleRedeemCode(event) {
+            event.preventDefault();
+            if (!requireLoggedIn('กรุณาเข้าสู่ระบบก่อนใช้งานโค้ด')) return;
+
+            const input = document.getElementById('redeem-code-input');
+            const code = input.value.trim().toUpperCase();
+            if (!code) return;
+
+            const allCodes = { ...DEFAULT_CODES, ...state.customCodes };
+            const reward = allCodes[code];
+            if (!reward) {
+                showToast(`ไม่พบโค้ด "${code}" หรือโค้ดไม่ถูกต้อง`, 'error');
+                return;
+            }
+
+            if ((reward.ownerOnly || OWNER_ONLY_CODES.includes(code)) && !state.isOwner) {
+                showToast(`โค้ด "${code}" ใช้งานได้เฉพาะบัญชี Owner เท่านั้น`, 'error');
+                return;
+            }
+
+            if (state.redeemedCodes.includes(code) && !state.isOwner) {
+                showToast(`คุณใช้โค้ด "${code}" ไปแล้ว`, 'warning');
+                return;
+            }
+
+            state.redeemedCodes.push(code);
+            state.quota = Math.min(100, Number((state.quota + reward.quota).toFixed(1)));
+            if (reward.vip) state.isVip = true;
+
+            input.value = '';
+            saveState();
+            updateQuotaUI();
+            closeModal('redeem-modal');
+            showToast(`ใช้โค้ด ${code} สำเร็จ! +${reward.quota}% โควตา${reward.vip ? ' & VIP' : ''}`, 'success');
+        }
+
+        // Admin Dashboard actions
+        function updateAdminModalUI() {
+            const badge = document.getElementById('admin-role-badge');
+            const vipLabel = document.getElementById('admin-vip-toggle-label');
+            if (badge) {
+                badge.textContent = state.isOwner ? 'SYSTEM OWNER' : 'ADMIN PANEL';
+            }
+            if (vipLabel) {
+                vipLabel.textContent = state.isVip ? 'สถานะ: VIP เปิดอยู่ (คลิกปิด)' : 'สถานะ: VIP ปิดอยู่ (คลิกเปิด)';
+            }
+            renderAdminCodesList();
+        }
+
+        function adminGrantQuota(amount) {
+            state.quota = Math.min(100, Number((state.quota + amount).toFixed(1)));
+            saveState();
+            updateQuotaUI();
+            showToast(`เพิ่มโควตาพลังงาน AI +${amount}% แล้ว`, 'success');
+        }
+
+        function adminToggleVip() {
+            state.isVip = !state.isVip;
+            if (!state.isVip && !state.isOwner) {
+                const current = AI_MODELS.find(m => m.id === state.selectedModelId);
+                if (current && current.tier === 'VIP') {
+                    state.selectedModelId = 'deepseek-v4.1';
+                    updateActiveModelLabels();
+                }
+            }
+            saveState();
+            updateQuotaUI();
+            updateAdminModalUI();
+            showToast(state.isVip ? 'ปลดล็อกสถานะ VIP แล้ว!' : 'ปิดสถานะ VIP แล้ว', 'info');
+        }
+
+        function adminGenerateCode(event) {
+            event.preventDefault();
+            const codeInput = document.getElementById('admin-new-code');
+            const quotaInput = document.getElementById('admin-new-quota');
+            const vipSelect = document.getElementById('admin-new-vip');
+
+            const code = codeInput.value.trim().toUpperCase();
+            const quota = Math.max(1, Math.min(100, Number(quotaInput.value) || 25));
+            const vip = vipSelect.value === 'true';
+            if (!code) return;
+
+            state.customCodes[code] = { quota, vip, desc: `Custom code +${quota}%` };
+            codeInput.value = '';
+            saveState();
+            renderAdminCodesList();
+            showToast(`สร้างโค้ดแจก "${code}" (+${quota}%${vip ? ' + VIP' : ''}) สำเร็จ!`, 'success');
+        }
+
+        function renderAdminCodesList() {
+            const el = document.getElementById('admin-custom-codes-list');
+            if (!el) return;
+            const keys = Object.keys(state.customCodes);
+            el.innerHTML = keys.length
+                ? 'โค้ดที่สร้าง: ' + keys.map(k => `<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400">${escapeHtml(k)} (+${state.customCodes[k].quota}%)</span>`).join(' ')
+                : 'ยังไม่มีโค้ดที่สร้างเพิ่มเติม';
+        }
+
+        function adminAddScript(event) {
+            event.preventDefault();
+            const title = document.getElementById('admin-script-title').value.trim();
+            const category = document.getElementById('admin-script-category').value;
+            const desc = document.getElementById('admin-script-desc').value.trim();
+            const code = document.getElementById('admin-script-code').value.trim();
+            if (!title || !desc || !code) return;
+
+            state.scripts.unshift({ title, category, desc, code });
+            event.target.reset();
+            saveState();
+            renderScriptLibrary();
+            showToast(`เพิ่มสคริปต์ "${title}" เข้าคลังเรียบร้อย!`, 'success');
+        }
+
+        // Clipboard helper with execCommand fallback
+        function copyToClipboard(text, successMsg = 'คัดลอกแล้ว!') {
+            if (!text) return;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกได้', 'error');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
